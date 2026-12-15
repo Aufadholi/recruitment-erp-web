@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master, staging, dev]
   pull_request:
-    branches: [main]
+    branches: [master, staging]
 
 # Batalkan job lama jika ada commit baru di PR yang sama
 concurrency:
