@@ -16,7 +16,7 @@ async function forwardRequest(request: NextRequest, context: ProxyContext) {
     const cookieStore = await cookies();
     const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
 
-    const headers = new Headers(request.headers);
+    const headers = new Headers();
     const contentType = request.headers.get('content-type');
     const accept = request.headers.get('accept');
 
@@ -68,3 +68,4 @@ export const GET = forwardRequest;
 export const POST = forwardRequest;
 export const PUT = forwardRequest;
 export const PATCH = forwardRequest;
+export const DELETE = forwardRequest;

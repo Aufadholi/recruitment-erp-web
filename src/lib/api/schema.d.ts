@@ -1098,7 +1098,7 @@ export interface components {
             email: string;
             full_name: string;
             id: string;
-            permissions: string[] | null;
+            permissions: string[];
             role_code: string;
         };
     };

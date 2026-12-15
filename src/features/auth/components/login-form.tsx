@@ -7,8 +7,8 @@ import { useLoginMutation } from "../hooks/use-auth";
 
 export function LoginForm() {
     const loginMutation = useLoginMutation();
-    const [email, setEmail] = useState("admin@gmail.com");
-    const [password, setPassword] = useState("admin123");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
 
     function handleSubmit(e: FormEvent<HTMLFormElement>){
         e.preventDefault();

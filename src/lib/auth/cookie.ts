@@ -11,6 +11,6 @@ export function buildAuthCookieOptions(expiredAt?: string): Partial<ResponseCook
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",
-        ...(isValidDate ? {expires} : {maxAge: 60 * 60 * 24}), // 7 days
+        ...(isValidDate ? {expires} : {maxAge: 60 * 60}),
     };
 }

@@ -18,7 +18,7 @@ export const authApi = {
     },
 
     getMe: async(): Promise<UserProfile> => {
-        const {data} = await bffApi.get<UserProfile>("/auth/me");
+        const {data} = await bffApi.get<UserProfile>("/proxy/api/v1/admin/me");
         return data;
     },
 };
