@@ -1,4 +1,4 @@
-import {api, bffApi, type ApiSchema} from "@/lib/api/axios";
+import { bffApi, type ApiSchema} from "@/lib/api/axios";
 
 export type UserProfile = ApiSchema["UserProfile"];
 export type LoginPayload = ApiSchema["LoginInputBody"];
