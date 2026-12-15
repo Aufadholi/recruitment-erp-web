@@ -24,7 +24,7 @@ api.interceptors.response.use(
     (error: AxiosError<ApiSchema["ErrorModel"]>) => {
         if(error.response?.status === 401 && typeof window != "undefined"){
             if(!window.location.pathname.startsWith("/login")){
-                window.location.href = "/login";
+                window.location.replace("/login");
             }
         }
         return Promise.reject(error);
