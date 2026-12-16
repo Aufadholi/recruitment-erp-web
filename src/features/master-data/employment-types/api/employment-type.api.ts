@@ -23,7 +23,7 @@ export const employmentTypeApi = {
         payload: CreateEmploymentTypePayload
     ): Promise<EmploymentTypeItem> => {
         const {data} =  await api.post<EmploymentTypeItem>(
-            "admin/emplopyment-types",
+            "admin/employment-types",
             payload
         )
         return data;

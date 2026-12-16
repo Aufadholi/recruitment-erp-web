@@ -311,6 +311,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/regions/provinces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Indonesia Provinces */
+        get: operations["list-provinces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/regions/provinces/{province_code}/regencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Indonesia Regencies */
+        get: operations["list-regencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -920,6 +954,19 @@ export interface components {
             id: string;
             name: string;
         };
+        RegionItem: {
+            code: string;
+            name: string;
+        };
+        RegionListBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/RegionListBody.json
+             */
+            readonly $schema?: string;
+            data: components["schemas"]["RegionItem"][] | null;
+        };
         SkillItem: {
             /**
              * Format: uri
@@ -1098,7 +1145,7 @@ export interface components {
             email: string;
             full_name: string;
             id: string;
-            permissions: string[];
+            permissions: string[] | null;
             role_code: string;
         };
     };
@@ -2243,6 +2290,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicJobPostingDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-provinces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionListBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-regencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Filter by province code */
+                province_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionListBody"];
                 };
             };
             /** @description Error */
