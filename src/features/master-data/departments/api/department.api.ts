@@ -1,37 +1,18 @@
 import { api, type ApiSchema } from "@/lib/api/axios";
+import type { paths } from "@/lib/api/schema";
 
 export type DepartmentItem = ApiSchema["DepartmentItem"];
 export type DepartmentListResponse = ApiSchema["PaginatedBodyDepartmentItem"];
 export type DepartmentStatusFilter = "active" | "inactive" | "all";
 
-export interface ListDepartmentsParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-  status?: DepartmentStatusFilter;
-}
+export type CreateDepartmentPayload = paths["/api/v1/admin/departments"]["post"]["requestBody"]["content"]["application/json"];
+export type UpdateDepartmentPayload = paths["/api/v1/admin/departments/{id}"]["patch"]["requestBody"]["content"]["application/json"];
+export type ListDepartmentsParams = paths["/api/v1/admin/departments"]["get"]["parameters"]["query"];
 
-export interface CreateDepartmentPayload {
-  code: string;
-  name: string;
-}
-
-export interface UpdateDepartmentPayload {
-  code?: string;
-  name?: string;
-  is_active?: boolean;
-}
 
 export const departmentApi = {
-  list: async (params: ListDepartmentsParams): Promise<DepartmentListResponse> => {
-    const { data } = await api.get<DepartmentListResponse>("/admin/departments", {
-      params: {
-        page: params.page ?? 1,
-        limit: params.limit ?? 10,
-        status: params.status ?? "active",
-        search: params.search?.trim() || undefined,
-      },
-    });
+  list: async (params?: ListDepartmentsParams): Promise<DepartmentListResponse> => {
+    const { data } = await api.get<DepartmentListResponse>("/admin/departments", {params});
     return data;
   },
 

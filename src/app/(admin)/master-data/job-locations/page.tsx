@@ -1,7 +1,5 @@
+import { JobLocationsView } from "@/features/master-data/job-locations/components/job-location-view";
+
 export default function JobLocationsPage() {
-  return (
-    <div className="text-sm text-slate-500">
-      Halaman Job Locations sedang dalam pengembangan.
-    </div>
-  );
+  return <JobLocationsView />;
 }
