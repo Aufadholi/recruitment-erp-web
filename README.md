@@ -1,36 +1,144 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Recruitment ERP Web
 
-## Getting Started
+Aplikasi web backoffice HR & Rekrutmen untuk **Recruitment ERP**, dibangun menggunakan Next.js App Router, TypeScript, Tailwind CSS, dan TanStack React Query dengan arsitektur BFF (Backend-for-Frontend) proxy berbasis `httpOnly` cookie.
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Framework:** Next.js `16.5.1` (App Router, Turbopack)
+- **Language:** TypeScript `^5`, React `19.3.1`
+- **Styling:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`)
+- **Data Fetching & State:** TanStack React Query `^5.108.7`, Axios `^1.22.0`
+- **Icons:** Lucide React `^1.91.0`
+- **API Types:** `openapi-typescript` `^7.13.0` (auto-generated ke `src/lib/api/schema.d.ts`)
+- **Runtime & Package Manager:** Bun `1.4.5`
+- **Linter:** ESLint `^10` (`eslint-config-next/core-web-vitals` & `eslint-config-next/typescript`)
+
+---
+
+## Fitur & Modul Saat Ini
+
+- **Autentikasi & RBAC**
+  - Halaman `/login` dengan penyimpanan JWT pada `httpOnly` cookie (`erp_access_token`) melalui route handler BFF (`/api/auth/login` dan `/api/auth/logout`).
+  - Proteksi halaman admin di `src/app/(admin)/layout.tsx` dan kontrol hak akses UI via `PermissionGuard` & `usePermission`.
+- **BFF API Proxy**
+  - `/api/proxy/[...path]` meneruskan request dari client ke backend API serta menyisipkan header `Authorization: Bearer <token>` dari cookie.
+- **Dashboard** (`/dashboard`)
+- **Master Data**
+  - **Departments** (`/master-data/departments`)
+  - **Job Locations** (`/master-data/job-locations`) — mendukung pemilihan Provinsi & Kota/Kabupaten Indonesia melalui modul `regions`
+  - **Job Levels** (`/master-data/job-levels`)
+  - **Employment Types** (`/master-data/employment-types`)
+  - **Skills** (`/master-data/skills`)
+
+> **Catatan:** Rute `/recruitment/job-postings` dan portal publik `/jobs` sudah tercantum pada navigasi sebagai modul lanjutan dan belum diimplementasikan di `src/app/`.
+
+---
+
+## Prasyarat
+
+- [Bun](https://bun.sh/) `1.4.5` atau versi kompatibel
+- Backend API Recruitment ERP berjalan (default: `http://localhost:8080`)
+
+---
+
+## Menjalankan Secara Lokal
+
+1. **Install dependencies**
+
+   ```bash
+   bun install
+   ```
+
+2. **Konfigurasi Environment Variables**
+
+   Buat file `.env.local` di root project (file `.env*` diabaikan oleh Git):
+
+   ```env
+   NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
+   BACKEND_URL=http://localhost:8080
+   ```
+
+   - `NEXT_PUBLIC_API_BASE_URL` digunakan oleh `/api/auth/login` (fallback: `http://localhost:8080`).
+   - `BACKEND_URL` digunakan oleh `/api/proxy/[...path]` (fallback: `http://localhost:8080`).
+
+3. **Jalankan development server**
+
+   ```bash
+   bun run dev
+   ```
+
+   Buka [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Daftar Script
+
+| Script | Perintah | Keterangan |
+| --- | --- | --- |
+| `dev` | `bun run dev` | Menjalankan Next.js development server |
+| `build` | `bun run build` | Membuat production build |
+| `start` | `bun run start` | Menjalankan production server |
+| `lint` | `bun run lint` | Menjalankan ESLint |
+| `typecheck` | `bun run typecheck` | Menjalankan `next typegen && tsc --noEmit` |
+| `build:types` | `bun run build:types` | Generate definisi tipe rute Next.js (`next typegen`) |
+| `gen:api` | `bun run gen:api` | Generate ulang `src/lib/api/schema.d.ts` dari `http://localhost:8080/openapi.json` |
+
+---
+
+## Struktur Project
+
+```text
+.github/
+└── workflows/
+    └── ci.yml                  # CI GitHub Actions (Lint, Typecheck & Build)
+src/
+├── app/                        # Next.js App Router (routing & BFF route handlers)
+│   ├── (auth)/login/           # Halaman login
+│   ├── (admin)/                # Halaman backoffice terproteksi layout admin
+│   │   ├── dashboard/
+│   │   └── master-data/        # departments, job-locations, job-levels, employment-types, skills
+│   └── api/
+│       ├── auth/               # login & logout cookie handlers
+│       └── proxy/[...path]/    # Proxy BFF ke backend API
+├── components/                 # Komponen UI reusable & layout lintas fitur
+│   ├── layout/                 # AdminShell
+│   ├── providers/              # QueryProvider
+│   └── ui/                     # DataTable, Modal, Pagination, StatusBadge
+├── features/                   # Modul bisnis berbasis fitur (api/, hooks/, components/)
+│   ├── auth/
+│   └── master-data/            # departments, employment-types, job-levels, job-locations, regions, skills
+└── lib/                        # Konfigurasi HTTP client, OpenAPI schema, auth cookie, & hooks/utils umum
+    ├── api/                    # axios.ts, schema.d.ts
+    ├── auth/                   # cookie.ts
+    ├── hooks/                  # use-debounce.ts
+    └── utils/                  # cn.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Aturan Penulisan Kode
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **`src/app/`** dijaga tipis — `page.tsx` hanya merender komponen `*View` dari `src/features/`.
+- **Struktur per fitur** di `src/features/<domain>/<modul>/` dipisahkan ke folder `api/`, `hooks/`, dan `components/`.
+- **Arah dependency:** `app` → `features` → `components/ui` & `lib` (`components/ui` dan `lib` tidak boleh mengimpor dari `features` atau `app`).
+- **Endpoint terproteksi** wajib menggunakan instance proxy `api` (`/api/proxy/api/v1`) dari `src/lib/api/axios.ts` agar token dari `httpOnly` cookie otomatis terpasang.
+- **Jangan edit `src/lib/api/schema.d.ts` secara manual** — perbarui menggunakan `bun run gen:api`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## CI & Alur Git
 
-To learn more about Next.js, take a look at the following resources:
+Workflow CI berada di `.github/workflows/ci.yml` dengan job **`Lint, Typecheck & Build`** yang menjalankan:
+1. `bun install --frozen-lockfile`
+2. `bun run lint`
+3. `bun run typecheck`
+4. `bun run build`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Alur branch yang digunakan:
+- Branch **`master`** adalah branch utama (dilindungi Ruleset, perubahan masuk lewat Pull Request).
+- Pengembangan dilakukan di branch fitur / `dev` / `staging`, lalu buat **Pull Request** ke `master`.
+- Sebelum push, verifikasi secara lokal dengan:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+  ```bash
+  bun run lint
+  bun run typecheck
+  bun run build
+  ```
