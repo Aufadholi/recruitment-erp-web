@@ -4,7 +4,7 @@ import type {components} from "./schema";
 export type ApiSchema = components["schemas"];
 
 export const api = axios.create({
-    baseURL: "/api/proxy",
+    baseURL: "/api/proxy/api/v1",
     headers: {
         "Content-Type": "application/json",
     },
@@ -12,7 +12,7 @@ export const api = axios.create({
 });
 
 export const bffApi = axios.create({
-    baseURL: "/api/proxy/api/v1",
+    baseURL: "/api",
     headers: {
         "Content-Type": "application/json"
     },
