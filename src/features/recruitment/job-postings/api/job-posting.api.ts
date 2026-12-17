@@ -20,14 +20,16 @@ export type UpdateJobPostingPayload =
 export type ChangeJobPostingStatusPayload =
   ApiSchema["ChangeJobPostingStatusInputBody"];
 
-export type ListJobPostingsParams = paths["/api/v1/admin/job-postings"]["get"]["parameters"]["query"];
+export type ListJobPostingsParams =
+  paths["/api/v1/admin/job-postings"]["get"]["parameters"]["query"];
 
 export const jobPostingApi = {
   list: async (
     params: ListJobPostingsParams
   ): Promise<AdminJobPostingListResponse> => {
     const { data } = await api.get<AdminJobPostingListResponse>(
-      "/admin/job-postings",{params}
+      "/admin/job-postings",
+      { params }
     );
     return data;
   },

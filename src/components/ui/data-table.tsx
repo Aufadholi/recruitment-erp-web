@@ -35,7 +35,10 @@ export function DataTable<T>({
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={cn("px-4 py-3 whitespace-nowrap", col.headerClassName)}
+                  className={cn(
+                    "px-4 py-3 whitespace-nowrap",
+                    col.headerClassName
+                  )}
                 >
                   {col.header}
                 </th>
@@ -72,7 +75,10 @@ export function DataTable<T>({
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={cn("px-4 py-3 text-slate-700", col.cellClassName)}
+                      className={cn(
+                        "px-4 py-3 text-slate-700",
+                        col.cellClassName
+                      )}
                     >
                       {col.cell(row)}
                     </td>

@@ -15,7 +15,8 @@ import {
 
 export const skillKeys = {
   all: ["master-data", "skills"] as const,
-  list: (params: ListSkillsParams) => [...skillKeys.all, "list", params] as const,
+  list: (params: ListSkillsParams) =>
+    [...skillKeys.all, "list", params] as const,
 };
 
 export function useSkills(params: ListSkillsParams) {

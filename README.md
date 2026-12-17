@@ -73,15 +73,15 @@ Aplikasi web backoffice HR & Rekrutmen untuk **Recruitment ERP**, dibangun mengg
 
 ## Daftar Script
 
-| Script | Perintah | Keterangan |
-| --- | --- | --- |
-| `dev` | `bun run dev` | Menjalankan Next.js development server |
-| `build` | `bun run build` | Membuat production build |
-| `start` | `bun run start` | Menjalankan production server |
-| `lint` | `bun run lint` | Menjalankan ESLint |
-| `typecheck` | `bun run typecheck` | Menjalankan `next typegen && tsc --noEmit` |
-| `build:types` | `bun run build:types` | Generate definisi tipe rute Next.js (`next typegen`) |
-| `gen:api` | `bun run gen:api` | Generate ulang `src/lib/api/schema.d.ts` dari `http://localhost:8080/openapi.json` |
+| Script        | Perintah              | Keterangan                                                                         |
+| ------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `dev`         | `bun run dev`         | Menjalankan Next.js development server                                             |
+| `build`       | `bun run build`       | Membuat production build                                                           |
+| `start`       | `bun run start`       | Menjalankan production server                                                      |
+| `lint`        | `bun run lint`        | Menjalankan ESLint                                                                 |
+| `typecheck`   | `bun run typecheck`   | Menjalankan `next typegen && tsc --noEmit`                                         |
+| `build:types` | `bun run build:types` | Generate definisi tipe rute Next.js (`next typegen`)                               |
+| `gen:api`     | `bun run gen:api`     | Generate ulang `src/lib/api/schema.d.ts` dari `http://localhost:8080/openapi.json` |
 
 ---
 
@@ -127,12 +127,14 @@ src/
 ## CI & Alur Git
 
 Workflow CI berada di `.github/workflows/ci.yml` dengan job **`Lint, Typecheck & Build`** yang menjalankan:
+
 1. `bun install --frozen-lockfile`
 2. `bun run lint`
 3. `bun run typecheck`
 4. `bun run build`
 
 Alur branch yang digunakan:
+
 - Branch **`master`** adalah branch utama (dilindungi Ruleset, perubahan masuk lewat Pull Request).
 - Pengembangan dilakukan di branch fitur / `dev` / `staging`, lalu buat **Pull Request** ke `master`.
 - Sebelum push, verifikasi secara lokal dengan:

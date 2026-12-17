@@ -3,13 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Loader2,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Plus, Trash2 } from "lucide-react";
 import { extractApiError } from "@/lib/api/axios";
 import {
   fromDateTimeLocalValue,
@@ -81,9 +75,7 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
   const [jobLocationId, setJobLocationId] = useState(
     initialData?.job_location.id ?? ""
   );
-  const [jobLevelId, setJobLevelId] = useState(
-    initialData?.job_level.id ?? ""
-  );
+  const [jobLevelId, setJobLevelId] = useState(initialData?.job_level.id ?? "");
   const [employmentTypeId, setEmploymentTypeId] = useState(
     initialData?.employment_type.id ?? ""
   );
@@ -563,8 +555,8 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
             Kualifikasi Skills
           </h2>
           <p className="text-xs text-slate-500">
-            Pilih kompetensi dari master data Skills dan tentukan apakah bersifat
-            wajib atau nilai tambah.
+            Pilih kompetensi dari master data Skills dan tentukan apakah
+            bersifat wajib atau nilai tambah.
           </p>
         </div>
 
@@ -712,7 +704,8 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
             htmlFor="job-benefits"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Benefit & Fasilitas <span className="text-slate-400">(opsional)</span>
+            Benefit & Fasilitas{" "}
+            <span className="text-slate-400">(opsional)</span>
           </label>
           <textarea
             id="job-benefits"

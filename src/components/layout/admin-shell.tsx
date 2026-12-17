@@ -30,9 +30,7 @@ interface NavItem {
 const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: "Utama",
-    items: [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    ],
+    items: [{ label: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
   },
   {
     title: "Recruitment",
