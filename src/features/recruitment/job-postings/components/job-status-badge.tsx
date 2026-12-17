@@ -23,5 +23,5 @@ export function JobStatusBadge({ status }: { status: string }) {
     variant: "neutral" as BadgeVariant,
   };
 
-  return <StatusBadge label={meta.label} variant={meta.variant} />;
+  return <StatusBadge label={meta.label} variant={meta.variant} showDot />;
 }

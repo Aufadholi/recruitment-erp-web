@@ -6,6 +6,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { extractApiError } from "@/lib/api/axios";
 import {
   jobPostingApi,
   type ChangeJobPostingStatusPayload,
@@ -47,6 +49,10 @@ export function useCreateJobPosting() {
       jobPostingApi.create(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: jobPostingKeys.lists() });
+      toast.success("Lowongan pekerjaan berhasil dibuat");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal membuat lowongan pekerjaan"));
     },
   });
 }
@@ -65,6 +71,10 @@ export function useUpdateJobPosting() {
     onSuccess: (updated) => {
       queryClient.setQueryData(jobPostingKeys.detail(updated.id), updated);
       void queryClient.invalidateQueries({ queryKey: jobPostingKeys.lists() });
+      toast.success("Lowongan pekerjaan berhasil diperbarui");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal memperbarui lowongan pekerjaan"));
     },
   });
 }
@@ -83,6 +93,10 @@ export function useChangeJobPostingStatus() {
     onSuccess: (updated) => {
       queryClient.setQueryData(jobPostingKeys.detail(updated.id), updated);
       void queryClient.invalidateQueries({ queryKey: jobPostingKeys.lists() });
+      toast.success(`Status lowongan diubah menjadi ${updated.status}`);
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal mengubah status lowongan"));
     },
   });
 }
@@ -94,6 +108,10 @@ export function useDeleteJobPosting() {
     mutationFn: (id: string) => jobPostingApi.remove(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: jobPostingKeys.all });
+      toast.success("Lowongan pekerjaan berhasil dihapus");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal menghapus lowongan pekerjaan"));
     },
   });
 }

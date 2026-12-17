@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { authApi, type UserProfile } from "@/features/auth/api/auth.api";
 
 export const AUTH_QUERY_KEY = ["auth", "me"] as const;
@@ -39,6 +40,7 @@ export function useLoginMutation() {
     mutationFn: authApi.login,
     onSuccess: (data) => {
       queryClient.setQueryData(AUTH_QUERY_KEY, data.user);
+      toast.success(`Selamat datang, ${data.user.full_name}`);
       router.replace("/dashboard");
     },
   });
@@ -52,6 +54,7 @@ export function useLogoutMutation() {
     mutationFn: authApi.logout,
     onSuccess: () => {
       queryClient.clear();
+      toast.success("Berhasil keluar");
       router.replace("/");
     },
   });

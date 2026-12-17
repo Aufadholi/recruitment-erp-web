@@ -6,6 +6,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { extractApiError } from "@/lib/api/axios";
 import {
   departmentApi,
   type CreateDepartmentPayload,
@@ -35,6 +37,10 @@ export function useCreateDepartment() {
       departmentApi.create(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: departmentKeys.all });
+      toast.success("Departemen berhasil ditambahkan");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal menambahkan departemen"));
     },
   });
 }
@@ -52,6 +58,10 @@ export function useUpdateDepartment() {
     }) => departmentApi.update(id, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: departmentKeys.all });
+      toast.success("Departemen berhasil diperbarui");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal memperbarui departemen"));
     },
   });
 }
@@ -63,6 +73,10 @@ export function useDeleteDepartment() {
     mutationFn: (id: string) => departmentApi.remove(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: departmentKeys.all });
+      toast.success("Departemen berhasil dihapus");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal menghapus departemen"));
     },
   });
 }

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { EditJobPostingView } from "@/features/recruitment/job-postings/components/edit-job-posting-view";
 
 async function EditJobPostingContent({
@@ -18,8 +19,10 @@ export default function EditJobPostingPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-          Memuat detail lowongan pekerjaan...
+        <div className="space-y-4 rounded-xl border border-border bg-card p-6">
+          <Skeleton className="h-6 w-1/3 bg-secondary" />
+          <Skeleton className="h-4 w-1/4 bg-secondary" />
+          <Skeleton className="h-48 w-full bg-secondary" />
         </div>
       }
     >

@@ -1,7 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Loading03Icon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/ui/button";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { extractApiError } from "@/lib/api/axios";
 import type { SkillItem } from "../api/skill.api";
@@ -98,21 +102,16 @@ function SkillFormContent({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {errorMessage && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+      <ErrorBanner message={errorMessage} size="sm" />
 
       <div>
         <label
           htmlFor="skill-name"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-sm font-medium text-foreground"
         >
           Nama Skill
         </label>
-        <input
+        <Input
           id="skill-name"
           type="text"
           required
@@ -121,77 +120,75 @@ function SkillFormContent({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Contoh: Go, Next.js, PostgreSQL"
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
         />
       </div>
 
       <div>
         <label
           htmlFor="skill-category"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-sm font-medium text-foreground"
         >
-          Kategori <span className="text-slate-400">(opsional)</span>
+          Kategori <span className="text-muted-foreground">(opsional)</span>
         </label>
-        <input
+        <Input
           id="skill-category"
           type="text"
           maxLength={64}
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           placeholder="Contoh: Backend, Frontend, Database, DevOps"
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
         />
       </div>
 
       <div>
         <label
           htmlFor="skill-slug"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-sm font-medium text-foreground"
         >
-          Slug <span className="text-slate-400">(opsional)</span>
+          Slug <span className="text-muted-foreground">(opsional)</span>
         </label>
-        <input
+        <Input
           id="skill-slug"
           type="text"
           maxLength={100}
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder="Otomatis dibuat dari nama jika dikosongkan"
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm lowercase focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+          className="font-mono lowercase"
         />
       </div>
 
       {isEdit && (
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5">
           <input
             type="checkbox"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+            className="h-4 w-4 rounded border-border accent-primary"
           />
-          <span className="text-sm text-slate-700">Status skill aktif</span>
+          <span className="text-sm text-foreground">Status skill aktif</span>
         </label>
       )}
 
-      <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-        <button
+      <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+        <Button
           type="button"
-          onClick={onClose}
-          disabled={activeMutation.isPending}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          variant="outline"
+          onPress={onClose}
+          isDisabled={activeMutation.isPending}
         >
           Batal
-        </button>
-        <button
-          type="submit"
-          disabled={activeMutation.isPending}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" isDisabled={activeMutation.isPending}>
           {activeMutation.isPending && (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <HugeiconsIcon
+              icon={Loading03Icon}
+              strokeWidth={1.8}
+              className="size-4 animate-spin"
+            />
           )}
           {isEdit ? "Simpan Perubahan" : "Tambah Skill"}
-        </button>
+        </Button>
       </div>
     </form>
   );

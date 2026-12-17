@@ -1,25 +1,35 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import Link from "next/link";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Archive,
-  Eye,
-  EyeOff,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Search,
-  Send,
-  Trash2,
-  XCircle,
-} from "lucide-react";
+  Archive02Icon,
+  CancelCircleIcon,
+  Delete02Icon,
+  PencilEdit02Icon,
+  PlusSignIcon,
+  RefreshIcon,
+  Search01Icon,
+  SentIcon,
+  ViewIcon,
+  ViewOffSlashIcon,
+} from "@hugeicons/core-free-icons";
+import { Button, LinkButton } from "@/components/ui/button";
+import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
+import { Pagination } from "@/components/ui/data-pagination";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
-import { Pagination } from "@/components/ui/pagination";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PermissionGuard } from "@/features/auth/components/permission-guard";
 import { useDepartments } from "@/features/master-data/departments/hooks/use-departmen";
-import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
-import { ErrorBanner } from "@/components/ui/error-banner";
 import { extractApiError } from "@/lib/api/axios";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { formatSalaryRange } from "@/lib/utils/format";
@@ -34,6 +44,8 @@ import {
   useJobPostings,
 } from "../hooks/use-job-posting";
 import { JobStatusBadge, WORK_MODE_LABELS } from "./job-status-badge";
+
+const ALL_KEY = "__all__";
 
 const STATUS_FILTER_OPTIONS: { label: string; value: JobPostingStatus | "" }[] =
   [
@@ -77,23 +89,25 @@ export function JobPostingsView() {
 
   const statusMutation = useChangeJobPostingStatus();
   const deleteMutation = useDeleteJobPosting();
+  const { mutate: mutateStatus } = statusMutation;
+  const { reset: resetDelete } = deleteMutation;
 
   const items = query.data?.data ?? [];
   const meta = query.data?.meta;
 
   const handleStatusChange = useCallback(
     (id: string, nextStatus: JobPostingStatus) => {
-      statusMutation.mutate({ id, payload: { status: nextStatus } });
+      mutateStatus({ id, payload: { status: nextStatus } });
     },
-    [statusMutation]
+    [mutateStatus]
   );
 
   const openDeleteModal = useCallback(
     (item: AdminJobPostingItem) => {
-      deleteMutation.reset();
+      resetDelete();
       setDeletingItem(item);
     },
-    [deleteMutation]
+    [resetDelete]
   );
 
   function handleConfirmDelete() {
@@ -111,14 +125,14 @@ export function JobPostingsView() {
         cell: (row) => (
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-indigo-600">
+              <span className="font-mono text-xs font-semibold text-primary">
                 {row.code}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-muted-foreground">
                 • {row.headcount} posisi
               </span>
             </div>
-            <p className="font-medium text-slate-900">{row.title}</p>
+            <p className="font-medium text-foreground">{row.title}</p>
           </div>
         ),
       },
@@ -127,8 +141,8 @@ export function JobPostingsView() {
         header: "Departemen & Lokasi",
         cell: (row) => (
           <div className="text-xs">
-            <p className="font-medium text-slate-800">{row.department.name}</p>
-            <p className="text-slate-500">
+            <p className="font-medium text-foreground">{row.department.name}</p>
+            <p className="text-muted-foreground">
               {row.job_location.name} ({row.job_location.city})
             </p>
           </div>
@@ -139,10 +153,10 @@ export function JobPostingsView() {
         header: "Tipe & Level",
         cell: (row) => (
           <div className="text-xs">
-            <p className="font-medium text-slate-800">
+            <p className="font-medium text-foreground">
               {row.job_level.name} • {row.employment_type.name}
             </p>
-            <p className="text-slate-500">
+            <p className="text-muted-foreground">
               {WORK_MODE_LABELS[row.work_mode as WorkMode] ?? row.work_mode}
             </p>
           </div>
@@ -153,22 +167,30 @@ export function JobPostingsView() {
         header: "Rentang Gaji",
         cell: (row) => (
           <div className="text-xs">
-            <p className="font-medium text-slate-800">
+            <p className="font-medium text-foreground">
               {formatSalaryRange(
                 row.salary_min,
                 row.salary_max,
                 row.salary_currency
               )}
             </p>
-            <span className="mt-0.5 inline-flex items-center gap-1 text-slate-500">
+            <span className="mt-0.5 inline-flex items-center gap-1 text-muted-foreground">
               {row.is_salary_visible ? (
                 <>
-                  <Eye className="h-3 w-3 text-emerald-600" />
+                  <HugeiconsIcon
+                    icon={ViewIcon}
+                    strokeWidth={1.8}
+                    className="size-3.5 text-emerald-400"
+                  />
                   Tampil ke pelamar
                 </>
               ) : (
                 <>
-                  <EyeOff className="h-3 w-3 text-slate-400" />
+                  <HugeiconsIcon
+                    icon={ViewOffSlashIcon}
+                    strokeWidth={1.8}
+                    className="size-3.5 text-muted-foreground"
+                  />
                   Disembunyikan
                 </>
               )}
@@ -192,85 +214,125 @@ export function JobPostingsView() {
 
           return (
             <div className="inline-flex items-center justify-end gap-1.5">
-              {/* Kontrol State Machine Status */}
               <PermissionGuard permission="job_postings:publish">
                 {row.status === "DRAFT" && (
-                  <button
+                  <Button
                     type="button"
-                    disabled={isUpdatingThis}
-                    onClick={() => handleStatusChange(row.id, "PUBLISHED")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-600/20 hover:bg-emerald-100 disabled:opacity-50"
+                    size="xs"
+                    variant="outline"
+                    isDisabled={isUpdatingThis}
+                    onPress={() => handleStatusChange(row.id, "PUBLISHED")}
+                    className="border-emerald-500/25 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 hover:text-emerald-300"
                   >
-                    <Send className="h-3 w-3" />
+                    <HugeiconsIcon
+                      icon={SentIcon}
+                      strokeWidth={1.8}
+                      className="size-3"
+                    />
                     Publish
-                  </button>
+                  </Button>
                 )}
 
                 {row.status === "PUBLISHED" && (
-                  <button
+                  <Button
                     type="button"
-                    disabled={isUpdatingThis}
-                    onClick={() => handleStatusChange(row.id, "CLOSED")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-600/20 hover:bg-amber-100 disabled:opacity-50"
+                    size="xs"
+                    variant="outline"
+                    isDisabled={isUpdatingThis}
+                    onPress={() => handleStatusChange(row.id, "CLOSED")}
+                    className="border-amber-500/25 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 hover:text-amber-200"
                   >
-                    <XCircle className="h-3 w-3" />
+                    <HugeiconsIcon
+                      icon={CancelCircleIcon}
+                      strokeWidth={1.8}
+                      className="size-3"
+                    />
                     Tutup
-                  </button>
+                  </Button>
                 )}
 
                 {row.status === "CLOSED" && (
                   <>
-                    <button
+                    <Button
                       type="button"
-                      disabled={isUpdatingThis}
-                      onClick={() => handleStatusChange(row.id, "PUBLISHED")}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-600/20 hover:bg-emerald-100 disabled:opacity-50"
+                      size="xs"
+                      variant="outline"
+                      isDisabled={isUpdatingThis}
+                      onPress={() => handleStatusChange(row.id, "PUBLISHED")}
+                      className="border-emerald-500/25 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 hover:text-emerald-300"
                     >
-                      <RotateCcw className="h-3 w-3" />
+                      <HugeiconsIcon
+                        icon={RefreshIcon}
+                        strokeWidth={1.8}
+                        className="size-3"
+                      />
                       Buka Lagi
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
-                      disabled={isUpdatingThis}
-                      onClick={() => handleStatusChange(row.id, "ARCHIVED")}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-50"
+                      size="xs"
+                      variant="outline"
+                      isDisabled={isUpdatingThis}
+                      onPress={() => handleStatusChange(row.id, "ARCHIVED")}
+                      className="border-border bg-secondary text-muted-foreground hover:text-foreground"
                     >
-                      <Archive className="h-3 w-3" />
+                      <HugeiconsIcon
+                        icon={Archive02Icon}
+                        strokeWidth={1.8}
+                        className="size-3"
+                      />
                       Arsipkan
-                    </button>
+                    </Button>
                   </>
                 )}
 
                 {row.status === "ARCHIVED" && (
-                  <button
+                  <Button
                     type="button"
-                    disabled={isUpdatingThis}
-                    onClick={() => handleStatusChange(row.id, "DRAFT")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-50"
+                    size="xs"
+                    variant="outline"
+                    isDisabled={isUpdatingThis}
+                    onPress={() => handleStatusChange(row.id, "DRAFT")}
+                    className="border-border bg-secondary text-muted-foreground hover:text-foreground"
                   >
-                    <RotateCcw className="h-3 w-3" />
+                    <HugeiconsIcon
+                      icon={RefreshIcon}
+                      strokeWidth={1.8}
+                      className="size-3"
+                    />
                     Ke Draft
-                  </button>
+                  </Button>
                 )}
               </PermissionGuard>
 
-              {/* Edit & Hapus */}
               <PermissionGuard permission="job_postings:write">
-                <Link
+                <LinkButton
                   href={`/recruitment/job-postings/${row.id}`}
-                  title="Edit lowongan"
-                  className="rounded-lg p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label="Edit lowongan"
+                  className="border-border bg-background text-muted-foreground hover:text-foreground"
                 >
-                  <Pencil className="h-4 w-4" />
-                </Link>
-                <button
+                  <HugeiconsIcon
+                    icon={PencilEdit02Icon}
+                    strokeWidth={1.8}
+                    className="size-3.5"
+                  />
+                </LinkButton>
+                <Button
                   type="button"
-                  onClick={() => openDeleteModal(row)}
-                  title="Hapus lowongan"
-                  className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label="Hapus lowongan"
+                  onPress={() => openDeleteModal(row)}
+                  className="border-border bg-background text-muted-foreground hover:border-red-500/40 hover:text-red-400"
                 >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  <HugeiconsIcon
+                    icon={Delete02Icon}
+                    strokeWidth={1.8}
+                    className="size-3.5"
+                  />
+                </Button>
               </PermissionGuard>
             </div>
           );
@@ -286,92 +348,25 @@ export function JobPostingsView() {
   );
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">Job Postings</h1>
-          <p className="text-sm text-slate-500">
-            Kelola lowongan pekerjaan, kualifikasi skill, dan siklus publikasi
-            ke portal karier.
-          </p>
-        </div>
-
-        <PermissionGuard permission="job_postings:write">
-          <Link
-            href="/recruitment/job-postings/new"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
-          >
-            <Plus className="h-4 w-4" />
-            Buat Lowongan
-          </Link>
-        </PermissionGuard>
-      </div>
-
-      {/* Filter Bar */}
-      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Cari kode atau judul posisi..."
-            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
-          />
-        </div>
-
-        <select
-          aria-label="Filter departemen"
-          value={departmentId}
-          onChange={(e) => {
-            setDepartmentId(e.target.value);
-            setPage(1);
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
-        >
-          <option value="">Semua Departemen</option>
-          {departments.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label="Filter mode kerja"
-          value={workMode}
-          onChange={(e) => {
-            setWorkMode(e.target.value as WorkMode | "");
-            setPage(1);
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
-        >
-          {WORK_MODE_FILTER_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label="Filter status lowongan"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as JobPostingStatus | "");
-            setPage(1);
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
-        >
-          {STATUS_FILTER_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        sectionLabel="Recruitment"
+        currentLabel="Job Postings"
+        title="Job Postings"
+        description="Kelola lowongan pekerjaan, kualifikasi skill, dan siklus publikasi ke portal karier."
+        action={
+          <PermissionGuard permission="job_postings:write">
+            <LinkButton href="/recruitment/job-postings/new">
+              <HugeiconsIcon
+                icon={PlusSignIcon}
+                strokeWidth={2}
+                className="size-4"
+              />
+              Buat Lowongan
+            </LinkButton>
+          </PermissionGuard>
+        }
+      />
 
       {(query.isError || statusMutation.isError) && (
         <ErrorBanner
@@ -382,8 +377,109 @@ export function JobPostingsView() {
         />
       )}
 
-      <div>
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="grid gap-3 border-b border-border p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="relative">
+            <HugeiconsIcon
+              icon={Search01Icon}
+              strokeWidth={1.8}
+              className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari kode atau judul posisi..."
+              className="pl-9"
+            />
+          </div>
+
+          <Select
+            aria-label="Filter departemen"
+            selectedKey={departmentId || ALL_KEY}
+            onSelectionChange={(key) => {
+              if (key) {
+                setDepartmentId(key === ALL_KEY ? "" : String(key));
+                setPage(1);
+              }
+            }}
+            className="w-full"
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem key={ALL_KEY} id={ALL_KEY}>
+                Semua Departemen
+              </SelectItem>
+              {departments.map((d) => (
+                <SelectItem key={d.id} id={d.id}>
+                  {d.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            aria-label="Filter mode kerja"
+            selectedKey={workMode || ALL_KEY}
+            onSelectionChange={(key) => {
+              if (key) {
+                setWorkMode(key === ALL_KEY ? "" : (String(key) as WorkMode));
+                setPage(1);
+              }
+            }}
+            className="w-full"
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {WORK_MODE_FILTER_OPTIONS.map((opt) => (
+                <SelectItem
+                  key={opt.value || ALL_KEY}
+                  id={opt.value || ALL_KEY}
+                >
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            aria-label="Filter status lowongan"
+            selectedKey={status || ALL_KEY}
+            onSelectionChange={(key) => {
+              if (key) {
+                setStatus(
+                  key === ALL_KEY ? "" : (String(key) as JobPostingStatus)
+                );
+                setPage(1);
+              }
+            }}
+            className="w-full"
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUS_FILTER_OPTIONS.map((opt) => (
+                <SelectItem
+                  key={opt.value || ALL_KEY}
+                  id={opt.value || ALL_KEY}
+                >
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <DataTable
+          embedded
           columns={columns}
           data={items}
           rowKey={(row) => row.id}
@@ -392,26 +488,23 @@ export function JobPostingsView() {
         />
 
         {meta && (
-          <div className="-mt-px rounded-b-xl border border-t-0 border-slate-200">
-            <Pagination
-              page={meta.page}
-              limit={meta.limit}
-              total={meta.total_items}
-              totalPages={meta.total_pages}
-              isFetching={query.isFetching}
-              onPageChange={setPage}
-            />
-          </div>
+          <Pagination
+            page={meta.page}
+            limit={meta.limit}
+            total={meta.total_items}
+            totalPages={meta.total_pages}
+            isFetching={query.isFetching}
+            onPageChange={setPage}
+          />
         )}
       </div>
 
-      {/* Modal Konfirmasi Hapus */}
       <ConfirmDeleteModal
         isOpen={Boolean(deletingItem)}
         onClose={() => setDeletingItem(null)}
         onConfirm={handleConfirmDelete}
-        title="Hapus Job Level"
-        entityLabel="job level"
+        title="Hapus Lowongan"
+        entityLabel="lowongan"
         itemName={
           deletingItem
             ? `${deletingItem.title} (${deletingItem.code})`
@@ -420,7 +513,7 @@ export function JobPostingsView() {
         isPending={deleteMutation.isPending}
         errorMessage={
           deleteMutation.isError
-            ? extractApiError(deleteMutation.error, "Gagal menghapus job level")
+            ? extractApiError(deleteMutation.error, "Gagal menghapus lowongan")
             : null
         }
       />

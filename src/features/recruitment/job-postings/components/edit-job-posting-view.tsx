@@ -1,6 +1,8 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { PageHeader } from "@/components/ui/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 import { extractApiError } from "@/lib/api/axios";
 import { useJobPostingDetail } from "../hooks/use-job-posting";
 import { JobPostingForm } from "./job-posting-form";
@@ -11,40 +13,36 @@ export function EditJobPostingView({ id }: { id: string }) {
 
   if (detailQuery.isLoading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-        Memuat detail lowongan pekerjaan...
+      <div className="space-y-4 rounded-xl border border-border bg-card p-6">
+        <Skeleton className="h-6 w-1/3 bg-secondary" />
+        <Skeleton className="h-4 w-1/4 bg-secondary" />
+        <Skeleton className="h-48 w-full bg-secondary" />
       </div>
     );
   }
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
-      <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>
-          {extractApiError(detailQuery.error, "Data lowongan tidak ditemukan")}
-        </span>
-      </div>
+      <ErrorBanner
+        message={extractApiError(
+          detailQuery.error,
+          "Data lowongan tidak ditemukan"
+        )}
+      />
     );
   }
 
   const job = detailQuery.data;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold text-slate-900">
-              Edit Lowongan: {job.title}
-            </h1>
-            <JobStatusBadge status={job.status} />
-          </div>
-          <p className="mt-0.5 font-mono text-xs text-slate-500">
-            Slug publik: /jobs/{job.slug}
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        sectionLabel="Recruitment"
+        currentLabel="Edit Lowongan"
+        title={`Edit Lowongan: ${job.title}`}
+        description={`Slug publik: /jobs/${job.slug}`}
+        action={<JobStatusBadge status={job.status} />}
+      />
 
       <JobPostingForm initialData={job} />
     </div>

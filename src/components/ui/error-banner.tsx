@@ -1,5 +1,6 @@
-import { AlertCircle } from "lucide-react";
-import { cn } from "@/lib/utils/cn";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { AlertCircleIcon } from "@hugeicons/core-free-icons";
+import { cn } from "@/lib/utils";
 
 interface ErrorBannerProps {
   message?: string | null;
@@ -18,12 +19,16 @@ export function ErrorBanner({
     <div
       role="alert"
       className={cn(
-        "flex items-start gap-2 border border-red-200 bg-red-50 text-red-700",
+        "flex items-start gap-2 border border-red-500/30 bg-red-500/10 text-red-400",
         size === "sm" ? "rounded-lg p-3 text-xs" : "rounded-xl p-4 text-sm",
         className
       )}
     >
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+      <HugeiconsIcon
+        icon={AlertCircleIcon}
+        strokeWidth={1.8}
+        className="mt-0.5 size-4 shrink-0"
+      />
       <span>{message}</span>
     </div>
   );

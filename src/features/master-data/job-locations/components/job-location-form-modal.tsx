@@ -1,13 +1,24 @@
 "use client";
 
-import { useState, useMemo, type FormEvent } from "react";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Loading03Icon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/ui/button";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
-import { extractApiError } from "@/lib/api/axios";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   useProvinces,
   useRegencies,
 } from "@/features/master-data/regions/hooks/use-region";
+import { extractApiError } from "@/lib/api/axios";
 import type { JobLocationItem } from "../api/job-location.api";
 import {
   useCreateJobLocation,
@@ -70,6 +81,7 @@ function JobLocationFormContent({
     null
   );
   const [isActive, setIsActive] = useState(initialData?.is_active ?? true);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const isIndonesia = country.trim().toLowerCase() === "indonesia";
 
   const provincesQuery = useProvinces(isIndonesia);
@@ -97,13 +109,16 @@ function JobLocationFormContent({
     Boolean(city) &&
     regencies.length > 0 &&
     !regencies.some((r) => r.name === city);
+
   const activeMutation = isEdit ? updateMutation : createMutation;
-  const errorMessage = activeMutation.isError
+  const serverError = activeMutation.isError
     ? extractApiError(activeMutation.error, "Gagal menyimpan lokasi kerja")
     : null;
+  const displayedError = validationError ?? serverError;
 
   function handleCountryChange(nextCountry: string) {
     setCountry(nextCountry);
+    setValidationError(null);
     const nextIsIndonesia = nextCountry.trim().toLowerCase() === "indonesia";
     if (nextIsIndonesia !== isIndonesia) {
       setManualProvinceCode(null);
@@ -114,6 +129,7 @@ function JobLocationFormContent({
 
   function handleProvinceSelect(nextCode: string) {
     setManualProvinceCode(nextCode);
+    setValidationError(null);
     const selected = provinces.find((p) => p.code === nextCode);
     setProvince(selected?.name ?? "");
     setCity("");
@@ -121,6 +137,15 @@ function JobLocationFormContent({
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setValidationError(null);
+
+    if (isIndonesia && (!activeProvinceCode || !city.trim())) {
+      setValidationError(
+        "Provinsi dan Kota / Kabupaten wajib dipilih untuk lokasi di Indonesia."
+      );
+      return;
+    }
+
     const trimmedCode = code.trim().toUpperCase();
     const trimmedName = name.trim();
     const trimmedCity = city.trim();
@@ -159,22 +184,17 @@ function JobLocationFormContent({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {errorMessage && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+      <ErrorBanner message={displayedError} size="sm" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="loc-code"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-foreground"
           >
             Kode Lokasi
           </label>
-          <input
+          <Input
             id="loc-code"
             type="text"
             required
@@ -183,18 +203,18 @@ function JobLocationFormContent({
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="Contoh: SMG-HQ"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+            className="uppercase"
           />
         </div>
 
         <div>
           <label
             htmlFor="loc-name"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-foreground"
           >
             Nama Lokasi / Kantor
           </label>
-          <input
+          <Input
             id="loc-name"
             type="text"
             required
@@ -203,7 +223,6 @@ function JobLocationFormContent({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Semarang Head Office"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
           />
         </div>
       </div>
@@ -211,11 +230,11 @@ function JobLocationFormContent({
       <div>
         <label
           htmlFor="loc-country"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-sm font-medium text-foreground"
         >
           Negara
         </label>
-        <input
+        <Input
           id="loc-country"
           type="text"
           required
@@ -224,7 +243,6 @@ function JobLocationFormContent({
           value={country}
           onChange={(e) => handleCountryChange(e.target.value)}
           placeholder="Indonesia"
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
         />
       </div>
 
@@ -233,60 +251,77 @@ function JobLocationFormContent({
           <div>
             <label
               htmlFor="loc-province"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Provinsi
             </label>
-            <select
-              id="loc-province"
-              required
-              value={activeProvinceCode}
-              disabled={provincesQuery.isLoading}
-              onChange={(e) => handleProvinceSelect(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500"
+            <Select
+              aria-label="Provinsi"
+              selectedKey={activeProvinceCode || null}
+              isDisabled={provincesQuery.isLoading}
+              onSelectionChange={(key) => {
+                if (key) handleProvinceSelect(String(key));
+              }}
+              className="w-full"
             >
-              <option value="">
-                {provincesQuery.isLoading
-                  ? "Memuat provinsi..."
-                  : "-- Pilih Provinsi --"}
-              </option>
-              {provinces.map((prov) => (
-                <option key={prov.code} value={prov.code}>
-                  {prov.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="loc-province" className="w-full">
+                <SelectValue>
+                  {provincesQuery.isLoading
+                    ? "Memuat provinsi..."
+                    : province || "-- Pilih Provinsi --"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {provinces.map((prov) => (
+                  <SelectItem key={prov.code} id={prov.code}>
+                    {prov.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
             <label
               htmlFor="loc-city"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Kota / Kabupaten
             </label>
-            <select
-              id="loc-city"
-              required
-              value={city}
-              disabled={!activeProvinceCode || regenciesQuery.isLoading}
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500"
+            <Select
+              aria-label="Kota / Kabupaten"
+              selectedKey={city || null}
+              isDisabled={!activeProvinceCode || regenciesQuery.isLoading}
+              onSelectionChange={(key) => {
+                if (key) {
+                  setCity(String(key));
+                  setValidationError(null);
+                }
+              }}
+              className="w-full"
             >
-              <option value="">
-                {!activeProvinceCode
-                  ? "Pilih provinsi dulu"
-                  : regenciesQuery.isLoading
-                    ? "Memuat kota/kabupaten..."
-                    : "-- Pilih Kota / Kabupaten --"}
-              </option>
-              {hasLegacyCity && <option value={city}>{city}</option>}
-              {regencies.map((reg) => (
-                <option key={reg.code} value={reg.name}>
-                  {reg.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="loc-city" className="w-full">
+                <SelectValue>
+                  {!activeProvinceCode
+                    ? "Pilih provinsi dulu"
+                    : regenciesQuery.isLoading
+                      ? "Memuat kota/kabupaten..."
+                      : city || "-- Pilih Kota / Kabupaten --"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {hasLegacyCity && (
+                  <SelectItem key={city} id={city}>
+                    {city}
+                  </SelectItem>
+                )}
+                {regencies.map((reg) => (
+                  <SelectItem key={reg.code} id={reg.name}>
+                    {reg.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       ) : (
@@ -294,30 +329,29 @@ function JobLocationFormContent({
           <div>
             <label
               htmlFor="loc-province-text"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Provinsi / State{" "}
-              <span className="text-slate-400">(opsional)</span>
+              <span className="text-muted-foreground">(opsional)</span>
             </label>
-            <input
+            <Input
               id="loc-province-text"
               type="text"
               maxLength={100}
               value={province}
               onChange={(e) => setProvince(e.target.value)}
               placeholder="Masukkan provinsi / state"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="loc-city-text"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Kota
             </label>
-            <input
+            <Input
               id="loc-city-text"
               type="text"
               required
@@ -326,43 +360,42 @@ function JobLocationFormContent({
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="Masukkan nama kota"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
             />
           </div>
         </div>
       )}
 
       {isEdit && (
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5">
           <input
             type="checkbox"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+            className="h-4 w-4 rounded border-border accent-primary"
           />
-          <span className="text-sm text-slate-700">Status lokasi aktif</span>
+          <span className="text-sm text-foreground">Status lokasi aktif</span>
         </label>
       )}
 
-      <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-        <button
+      <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+        <Button
           type="button"
-          onClick={onClose}
-          disabled={activeMutation.isPending}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          variant="outline"
+          onPress={onClose}
+          isDisabled={activeMutation.isPending}
         >
           Batal
-        </button>
-        <button
-          type="submit"
-          disabled={activeMutation.isPending}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" isDisabled={activeMutation.isPending}>
           {activeMutation.isPending && (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <HugeiconsIcon
+              icon={Loading03Icon}
+              strokeWidth={1.8}
+              className="size-4 animate-spin"
+            />
           )}
           {isEdit ? "Simpan Perubahan" : "Tambah Lokasi"}
-        </button>
+        </Button>
       </div>
     </form>
   );

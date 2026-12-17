@@ -1,4 +1,5 @@
-import { cn } from "@/lib/utils/cn";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 export type BadgeVariant =
   "success" | "neutral" | "warning" | "danger" | "info";
@@ -6,31 +7,45 @@ export type BadgeVariant =
 interface StatusBadgeProps {
   label: string;
   variant?: BadgeVariant;
+  showDot?: boolean;
   className?: string;
 }
 
 const VARIANT_STYLES: Record<BadgeVariant, string> = {
-  success: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  neutral: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  warning: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  danger: "bg-red-50 text-red-700 ring-red-600/20",
-  info: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
+  success: "border-emerald-500/25 bg-emerald-500/15 text-emerald-400",
+  neutral: "border-border bg-secondary/60 text-muted-foreground",
+  warning: "border-amber-500/25 bg-amber-500/15 text-amber-300",
+  danger: "border-red-500/25 bg-red-500/15 text-red-400",
+  info: "border-indigo-400/20 bg-indigo-500/20 text-indigo-300",
+};
+
+const DOT_STYLES: Record<BadgeVariant, string> = {
+  success: "bg-emerald-400",
+  neutral: "bg-muted-foreground",
+  warning: "bg-amber-300",
+  danger: "bg-red-400",
+  info: "bg-indigo-300",
 };
 
 export function StatusBadge({
   label,
   variant = "neutral",
+  showDot = false,
   className,
 }: StatusBadgeProps) {
   return (
-    <span
+    <Badge
+      variant="outline"
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset",
+        "gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
         VARIANT_STYLES[variant],
         className
       )}
     >
+      {showDot && (
+        <span className={cn("h-1.5 w-1.5 rounded-full", DOT_STYLES[variant])} />
+      )}
       {label}
-    </span>
+    </Badge>
   );
 }
