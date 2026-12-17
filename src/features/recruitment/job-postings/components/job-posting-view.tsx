@@ -3,11 +3,9 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  AlertCircle,
   Archive,
   Eye,
   EyeOff,
-  Loader2,
   Pencil,
   Plus,
   RotateCcw,
@@ -17,10 +15,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
-import { Modal } from "@/components/ui/modal";
 import { Pagination } from "@/components/ui/pagination";
 import { PermissionGuard } from "@/features/auth/components/permission-guard";
 import { useDepartments } from "@/features/master-data/departments/hooks/use-departmen";
+import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
+import { ErrorBanner } from "@/components/ui/error-banner";
 import { extractApiError } from "@/lib/api/axios";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { formatSalaryRange } from "@/lib/utils/format";
@@ -189,8 +188,7 @@ export function JobPostingsView() {
         cellClassName: "text-right whitespace-nowrap",
         cell: (row) => {
           const isUpdatingThis =
-            statusMutation.isPending &&
-            statusMutation.variables?.id === row.id;
+            statusMutation.isPending && statusMutation.variables?.id === row.id;
 
           return (
             <div className="inline-flex items-center justify-end gap-1.5">
@@ -376,15 +374,12 @@ export function JobPostingsView() {
       </div>
 
       {(query.isError || statusMutation.isError) && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            {extractApiError(
-              statusMutation.error ?? query.error,
-              "Terjadi kesalahan saat memproses data lowongan"
-            )}
-          </span>
-        </div>
+        <ErrorBanner
+          message={extractApiError(
+            query.error ?? statusMutation.error,
+            "Gagal memuat daftar lowongan"
+          )}
+        />
       )}
 
       <div>
@@ -411,57 +406,24 @@ export function JobPostingsView() {
       </div>
 
       {/* Modal Konfirmasi Hapus */}
-      <Modal
+      <ConfirmDeleteModal
         isOpen={Boolean(deletingItem)}
         onClose={() => setDeletingItem(null)}
-        title="Hapus Lowongan Pekerjaan"
-        description="Tindakan ini akan melakukan soft-delete pada lowongan terpilih."
-        size="sm"
-      >
-        <div className="space-y-4">
-          {deleteMutation.isError && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                {extractApiError(
-                  deleteMutation.error,
-                  "Gagal menghapus lowongan"
-                )}
-              </span>
-            </div>
-          )}
-
-          <p className="text-sm text-slate-600">
-            Apakah kamu yakin ingin menghapus lowongan{" "}
-            <span className="font-semibold text-slate-900">
-              {deletingItem?.title} ({deletingItem?.code})
-            </span>
-            ?
-          </p>
-
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-            <button
-              type="button"
-              onClick={() => setDeletingItem(null)}
-              disabled={deleteMutation.isPending}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirmDelete}
-              disabled={deleteMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
-            >
-              {deleteMutation.isPending && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              Ya, Hapus
-            </button>
-          </div>
-        </div>
-      </Modal>
+        onConfirm={handleConfirmDelete}
+        title="Hapus Job Level"
+        entityLabel="job level"
+        itemName={
+          deletingItem
+            ? `${deletingItem.title} (${deletingItem.code})`
+            : undefined
+        }
+        isPending={deleteMutation.isPending}
+        errorMessage={
+          deleteMutation.isError
+            ? extractApiError(deleteMutation.error, "Gagal menghapus job level")
+            : null
+        }
+      />
     </div>
   );
 }

@@ -15,17 +15,16 @@ async function AuthenticatedAdminGate({ children }: { children: ReactNode }) {
   return <AdminShell>{children}</AdminShell>;
 }
 
-export default function AdminLayout({children}: {children: ReactNode}){
-  return(
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return (
     <Suspense
-      fallback ={
+      fallback={
         <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
           Memuat Halaman....
         </div>
-      }>
-      <AuthenticatedAdminGate>
-        {children}
-      </AuthenticatedAdminGate>
+      }
+    >
+      <AuthenticatedAdminGate>{children}</AuthenticatedAdminGate>
     </Suspense>
-  )
+  );
 }

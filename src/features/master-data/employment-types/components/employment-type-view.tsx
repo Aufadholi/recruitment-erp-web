@@ -1,19 +1,14 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import {
-  AlertCircle,
-  Loader2,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
-import { Modal } from "@/components/ui/modal";
 import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PermissionGuard } from "@/features/auth/components/permission-guard";
+import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { formatDateTime } from "@/lib/utils/format";
 import { extractApiError } from "@/lib/api/axios";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import type {
@@ -31,13 +26,6 @@ const STATUS_OPTIONS: { label: string; value: MasterStatusFilter }[] = [
   { label: "Nonaktif", value: "inactive" },
   { label: "Semua Status", value: "all" },
 ];
-
-function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(iso));
-}
 
 export function EmploymentTypesView() {
   const [page, setPage] = useState(1);
@@ -118,7 +106,7 @@ export function EmploymentTypesView() {
         key: "updated_at",
         header: "Terakhir Diubah",
         cellClassName: "text-xs text-slate-500 whitespace-nowrap",
-        cell: (row) => formatDate(row.updated_at),
+        cell: (row) => formatDateTime(row.updated_at),
       },
       {
         key: "actions",
@@ -209,12 +197,12 @@ export function EmploymentTypesView() {
       </div>
 
       {query.isError && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            {extractApiError(query.error, "Gagal memuat data tipe pekerjaan")}
-          </span>
-        </div>
+        <ErrorBanner
+          message={extractApiError(
+            query.error,
+            "Gagal memuat daftar tipe pekerjaan"
+          )}
+        />
       )}
 
       <div>
@@ -250,57 +238,27 @@ export function EmploymentTypesView() {
         onClose={() => setFormOpen(false)}
       />
 
-      <Modal
-        isOpen={Boolean(deletingItem)}
+      <ConfirmDeleteModal
+        isOpen={!!deletingItem}
         onClose={() => setDeletingItem(null)}
+        onConfirm={handleConfirmDelete}
         title="Hapus Tipe Pekerjaan"
-        description="Tindakan ini akan melakukan soft-delete pada data terpilih."
-        size="sm"
-      >
-        <div className="space-y-4">
-          {deleteMutation.isError && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                {extractApiError(
-                  deleteMutation.error,
-                  "Gagal menghapus tipe pekerjaan"
-                )}
-              </span>
-            </div>
-          )}
-
-          <p className="text-sm text-slate-600">
-            Apakah kamu yakin ingin menghapus tipe pekerjaan{" "}
-            <span className="font-semibold text-slate-900">
-              {deletingItem?.name} ({deletingItem?.code})
-            </span>
-            ?
-          </p>
-
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-            <button
-              type="button"
-              onClick={() => setDeletingItem(null)}
-              disabled={deleteMutation.isPending}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirmDelete}
-              disabled={deleteMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
-            >
-              {deleteMutation.isPending && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              Ya, Hapus
-            </button>
-          </div>
-        </div>
-      </Modal>
+        entityLabel="tipe pekerjaan"
+        itemName={
+          deletingItem
+            ? `${deletingItem.name} (${deletingItem.code})`
+            : undefined
+        }
+        isPending={deleteMutation.isPending}
+        errorMessage={
+          deleteMutation.isError
+            ? extractApiError(
+                deleteMutation.error,
+                "Gagal menghapus tipe pekerjaan"
+              )
+            : null
+        }
+      />
     </div>
   );
 }

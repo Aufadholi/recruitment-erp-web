@@ -5,14 +5,18 @@ export type SkillItem = ApiSchema["SkillItem"];
 export type SkillListResponse = ApiSchema["PaginatedBodySkillItem"];
 export type MasterStatusFilter = "active" | "inactive" | "all";
 
-export type CreateSkillPayload = paths["/api/v1/admin/skills"]["post"]["requestBody"]["content"]["application/json"];
-export type UpdateSkillPayload = paths["/api/v1/admin/skills/{id}"]["patch"]["requestBody"]["content"]["application/json"];
-export type ListSkillsParams = paths["/api/v1/admin/skills"]["get"]["parameters"]["query"];
-
+export type CreateSkillPayload =
+  paths["/api/v1/admin/skills"]["post"]["requestBody"]["content"]["application/json"];
+export type UpdateSkillPayload =
+  paths["/api/v1/admin/skills/{id}"]["patch"]["requestBody"]["content"]["application/json"];
+export type ListSkillsParams =
+  paths["/api/v1/admin/skills"]["get"]["parameters"]["query"];
 
 export const skillApi = {
   list: async (params: ListSkillsParams): Promise<SkillListResponse> => {
-    const { data } = await api.get<SkillListResponse>("/admin/skills", { params });
+    const { data } = await api.get<SkillListResponse>("/admin/skills", {
+      params,
+    });
     return data;
   },
 

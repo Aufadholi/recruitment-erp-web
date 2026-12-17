@@ -6,21 +6,21 @@ import { extractApiError } from "@/lib/api/axios";
 import { useLoginMutation } from "../hooks/use-auth";
 
 export function LoginForm() {
-    const loginMutation = useLoginMutation();
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+  const loginMutation = useLoginMutation();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-    function handleSubmit(e: FormEvent<HTMLFormElement>){
-        e.preventDefault();
-        loginMutation.mutate({email, password});
-    }
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    loginMutation.mutate({ email, password });
+  }
 
-    const errorMessage = loginMutation.isError
-        ? extractApiError(loginMutation.error, "Email atau Password tidak valid")
-        : null;
+  const errorMessage = loginMutation.isError
+    ? extractApiError(loginMutation.error, "Email atau Password tidak valid")
+    : null;
 
-    return (
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+  return (
+    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <div className="mb-6 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
           <Building2 className="h-5 w-5" />
@@ -99,5 +99,5 @@ export function LoginForm() {
         </button>
       </form>
     </div>
-    );
+  );
 }

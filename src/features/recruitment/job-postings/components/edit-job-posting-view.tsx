@@ -22,10 +22,7 @@ export function EditJobPostingView({ id }: { id: string }) {
       <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          {extractApiError(
-            detailQuery.error,
-            "Data lowongan tidak ditemukan"
-          )}
+          {extractApiError(detailQuery.error, "Data lowongan tidak ditemukan")}
         </span>
       </div>
     );

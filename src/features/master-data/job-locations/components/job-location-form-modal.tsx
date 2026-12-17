@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo ,type FormEvent } from "react";
+import { useState, useMemo, type FormEvent } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { extractApiError } from "@/lib/api/axios";
@@ -66,7 +66,9 @@ function JobLocationFormContent({
   const [city, setCity] = useState(initialData?.city ?? "");
   const [province, setProvince] = useState(initialData?.province ?? "");
   const [country, setCountry] = useState(initialData?.country ?? "Indonesia");
-  const [manualProvinceCode, setManualProvinceCode] = useState<string | null>(null);
+  const [manualProvinceCode, setManualProvinceCode] = useState<string | null>(
+    null
+  );
   const [isActive, setIsActive] = useState(initialData?.is_active ?? true);
   const isIndonesia = country.trim().toLowerCase() === "indonesia";
 
@@ -100,7 +102,7 @@ function JobLocationFormContent({
     ? extractApiError(activeMutation.error, "Gagal menyimpan lokasi kerja")
     : null;
 
-    function handleCountryChange(nextCountry: string) {
+  function handleCountryChange(nextCountry: string) {
     setCountry(nextCountry);
     const nextIsIndonesia = nextCountry.trim().toLowerCase() === "indonesia";
     if (nextIsIndonesia !== isIndonesia) {
@@ -294,7 +296,8 @@ function JobLocationFormContent({
               htmlFor="loc-province-text"
               className="mb-1.5 block text-sm font-medium text-slate-700"
             >
-              Provinsi / State <span className="text-slate-400">(opsional)</span>
+              Provinsi / State{" "}
+              <span className="text-slate-400">(opsional)</span>
             </label>
             <input
               id="loc-province-text"

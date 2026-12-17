@@ -2,97 +2,98 @@
 
 import { useState, type FormEvent } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
-import {Modal} from "@/components/ui/modal";
-import {extractApiError} from "@/lib/api/axios";
-import type {EmploymentTypeItem} from "../api/employment-type.api";
+import { Modal } from "@/components/ui/modal";
+import { extractApiError } from "@/lib/api/axios";
+import type { EmploymentTypeItem } from "../api/employment-type.api";
 import {
-    useCreateEmploymentType,
-    useUpdateEMploymentType,
+  useCreateEmploymentType,
+  useUpdateEMploymentType,
 } from "../hooks/use-employment-types";
 
 interface EmploymentTypeFormModalProps {
-    isOpen: boolean;
-    initialData: EmploymentTypeItem | null;
-    onClose: () => void;
+  isOpen: boolean;
+  initialData: EmploymentTypeItem | null;
+  onClose: () => void;
 }
 
 export function EmploymentTypeFormModal({
-    isOpen,
-    initialData,
-    onClose,
+  isOpen,
+  initialData,
+  onClose,
 }: EmploymentTypeFormModalProps) {
-    const isEdit = Boolean(initialData);
+  const isEdit = Boolean(initialData);
 
-    return (
-        <Modal
-            isOpen={isOpen}
-            onClose={onClose}
-            title={isEdit ? "Edit Employment Type" : "Tambah Employment Type"}
-            description={
-                isEdit
-                    ? "Perbarui informasi kode, nama, atau status aktif employment type."
-                    : "Buat employment type baru untuk kebutuhan struktur organisasi dan lowongan."
-            }
-            size="sm"
-        >
-            {isOpen && (
-                <EmploymentTypeFormModalContent
-                    key={initialData?.id ?? "create"}
-                    initialData={initialData}
-                    onClose={onClose}
-                />
-            )}
-        </Modal>
-    );
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isEdit ? "Edit Employment Type" : "Tambah Employment Type"}
+      description={
+        isEdit
+          ? "Perbarui informasi kode, nama, atau status aktif employment type."
+          : "Buat employment type baru untuk kebutuhan struktur organisasi dan lowongan."
+      }
+      size="sm"
+    >
+      {isOpen && (
+        <EmploymentTypeFormModalContent
+          key={initialData?.id ?? "create"}
+          initialData={initialData}
+          onClose={onClose}
+        />
+      )}
+    </Modal>
+  );
 }
 
 interface EmploymentTypeFormModalContentProps {
-    initialData: EmploymentTypeItem | null;
-    onClose: () => void;
+  initialData: EmploymentTypeItem | null;
+  onClose: () => void;
 }
 
 function EmploymentTypeFormModalContent({
-    initialData,
-    onClose,
+  initialData,
+  onClose,
 }: EmploymentTypeFormModalContentProps) {
-    const isEdit = Boolean(initialData);
-    const createMutation = useCreateEmploymentType();
-    const updateMutation = useUpdateEMploymentType();
+  const isEdit = Boolean(initialData);
+  const createMutation = useCreateEmploymentType();
+  const updateMutation = useUpdateEMploymentType();
 
-    const [code, setCode] = useState(initialData?.code ?? "");
-    const [name, setName] = useState(initialData?.name ?? "");
-    const [isActive, setIsActive] = useState(initialData?.is_active ?? true);
+  const [code, setCode] = useState(initialData?.code ?? "");
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [isActive, setIsActive] = useState(initialData?.is_active ?? true);
 
-    const activeMutation = isEdit ? updateMutation : createMutation;
-    const errorMessage = activeMutation.isError
-        ? extractApiError(activeMutation.error, "Gagal menyimpan employment type")
-        : null;
+  const activeMutation = isEdit ? updateMutation : createMutation;
+  const errorMessage = activeMutation.isError
+    ? extractApiError(activeMutation.error, "Gagal menyimpan employment type")
+    : null;
 
-    function handleSubmit(e: FormEvent<HTMLFormElement>){
-        e.preventDefault();
-        const trimmedCode = code.trim();
-        const trimmedName = name.trim();
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const trimmedCode = code.trim();
+    const trimmedName = name.trim();
 
-        if (isEdit && initialData) {
-            updateMutation.mutate({
-                id: initialData.id,
-                payload: {
-                    code: trimmedCode,
-                    name: trimmedName,
-                    is_active: isActive,
-                },
-            },
-                {onSuccess: onClose}
-            );
-            return;
-        }
-
-        createMutation.mutate(
-            {code: trimmedCode, name: trimmedName},
-            {onSuccess: onClose}
-        );
+    if (isEdit && initialData) {
+      updateMutation.mutate(
+        {
+          id: initialData.id,
+          payload: {
+            code: trimmedCode,
+            name: trimmedName,
+            is_active: isActive,
+          },
+        },
+        { onSuccess: onClose }
+      );
+      return;
     }
-    return (
+
+    createMutation.mutate(
+      { code: trimmedCode, name: trimmedName },
+      { onSuccess: onClose }
+    );
+  }
+  return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {errorMessage && (
         <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">

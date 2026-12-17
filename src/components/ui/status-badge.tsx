@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils/cn";
 
-export type BadgeVariant = "success" | "neutral" | "warning" | "danger" | "info";
+export type BadgeVariant =
+  "success" | "neutral" | "warning" | "danger" | "info";
 
 interface StatusBadgeProps {
   label: string;
