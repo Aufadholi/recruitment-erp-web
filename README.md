@@ -1,17 +1,18 @@
 # Recruitment ERP Web
 
-Aplikasi web backoffice HR & Rekrutmen untuk **Recruitment ERP**, dibangun menggunakan Next.js App Router, TypeScript, Tailwind CSS, dan TanStack React Query dengan arsitektur BFF (Backend-for-Frontend) proxy berbasis `httpOnly` cookie.
+Aplikasi web backoffice HR & Rekrutmen untuk **Recruitment ERP**, dibangun menggunakan Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui (`react-aria-components`), Hugeicons, dan TanStack React Query dengan arsitektur BFF (Backend-for-Frontend) proxy berbasis `httpOnly` cookie.
 
 ## Tech Stack
 
-- **Framework:** Next.js `16.5.1` (App Router, Turbopack)
+- **Framework:** Next.js `16.5.1` (App Router, Turbopack, Cache Components)
 - **Language:** TypeScript `^5`, React `19.3.1`
-- **Styling:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`)
+- **Styling & UI:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), shadcn/ui (`aria-maia` / `react-aria-components`), font `Figtree`, dark theme palette (`#222831`, `#393E46`, `#948979`, `#DFD0B8`)
+- **Icons:** Hugeicons (`@hugeicons/react` & `@hugeicons/core-free-icons`)
+- **Notifications:** Sonner (`sonner`)
 - **Data Fetching & State:** TanStack React Query `^5.108.7`, Axios `^1.22.0`
-- **Icons:** Lucide React `^1.91.0`
 - **API Types:** `openapi-typescript` `^7.13.0` (auto-generated ke `src/lib/api/schema.d.ts`)
 - **Runtime & Package Manager:** Bun `1.4.5`
-- **Linter:** ESLint `^10` (`eslint-config-next/core-web-vitals` & `eslint-config-next/typescript`)
+- **Linter & Formatter:** ESLint `^10` (`eslint-config-next/core-web-vitals` & `eslint-config-next/typescript`), Prettier `3.10.3`
 
 ---
 
@@ -23,14 +24,19 @@ Aplikasi web backoffice HR & Rekrutmen untuk **Recruitment ERP**, dibangun mengg
 - **BFF API Proxy**
   - `/api/proxy/[...path]` meneruskan request dari client ke backend API serta menyisipkan header `Authorization: Bearer <token>` dari cookie.
 - **Dashboard** (`/dashboard`)
+- **Recruitment — Job Postings**
+  - Daftar lowongan (`/recruitment/job-postings`) dengan filter pencarian, departemen, mode kerja (`ONSITE`, `HYBRID`, `REMOTE`), dan status.
+  - Buat (`/recruitment/job-postings/new`) & edit (`/recruitment/job-postings/[id]`) lowongan lengkap dengan kualifikasi skill (`Wajib` / `Nilai Plus`), rentang & visibilitas gaji, serta transisi status (`DRAFT`, `PUBLISHED`, `CLOSED`, `ARCHIVED`).
 - **Master Data**
   - **Departments** (`/master-data/departments`)
   - **Job Locations** (`/master-data/job-locations`) — mendukung pemilihan Provinsi & Kota/Kabupaten Indonesia melalui modul `regions`
   - **Job Levels** (`/master-data/job-levels`)
   - **Employment Types** (`/master-data/employment-types`)
   - **Skills** (`/master-data/skills`)
+- **Feedback Toast**
+  - Notifikasi aksi CRUD dan autentikasi menggunakan `sonner` pada mutation hooks.
 
-> **Catatan:** Rute `/recruitment/job-postings` dan portal publik `/jobs` sudah tercantum pada navigasi sebagai modul lanjutan dan belum diimplementasikan di `src/app/`.
+> **Catatan:** Tautan portal karier publik (`/jobs`) sudah tercantum pada sidebar sebagai modul lanjutan dan belum diimplementasikan di `src/app/`.
 
 ---
 
@@ -73,15 +79,17 @@ Aplikasi web backoffice HR & Rekrutmen untuk **Recruitment ERP**, dibangun mengg
 
 ## Daftar Script
 
-| Script        | Perintah              | Keterangan                                                                         |
-| ------------- | --------------------- | ---------------------------------------------------------------------------------- |
-| `dev`         | `bun run dev`         | Menjalankan Next.js development server                                             |
-| `build`       | `bun run build`       | Membuat production build                                                           |
-| `start`       | `bun run start`       | Menjalankan production server                                                      |
-| `lint`        | `bun run lint`        | Menjalankan ESLint                                                                 |
-| `typecheck`   | `bun run typecheck`   | Menjalankan `next typegen && tsc --noEmit`                                         |
-| `build:types` | `bun run build:types` | Generate definisi tipe rute Next.js (`next typegen`)                               |
-| `gen:api`     | `bun run gen:api`     | Generate ulang `src/lib/api/schema.d.ts` dari `http://localhost:8080/openapi.json` |
+| Script         | Perintah               | Keterangan                                                                         |
+| -------------- | ---------------------- | ---------------------------------------------------------------------------------- |
+| `dev`          | `bun run dev`          | Menjalankan Next.js development server                                             |
+| `build`        | `bun run build`        | Membuat production build                                                           |
+| `start`        | `bun run start`        | Menjalankan production server                                                      |
+| `lint`         | `bun run lint`         | Menjalankan ESLint                                                                 |
+| `typecheck`    | `bun run typecheck`    | Menjalankan `next typegen && tsc --noEmit`                                         |
+| `format`       | `bun run format`       | Memformat seluruh kode dengan Prettier                                             |
+| `format:check` | `bun run format:check` | Mengecek kesesuaian format Prettier                                                |
+| `build:types`  | `bun run build:types`  | Generate definisi tipe rute Next.js (`next typegen`)                               |
+| `gen:api`      | `bun run gen:api`      | Generate ulang `src/lib/api/schema.d.ts` dari `http://localhost:8080/openapi.json` |
 
 ---
 
@@ -90,28 +98,35 @@ Aplikasi web backoffice HR & Rekrutmen untuk **Recruitment ERP**, dibangun mengg
 ```text
 .github/
 └── workflows/
-    └── ci.yml                  # CI GitHub Actions (Lint, Typecheck & Build)
+    └── ci.yml                      # CI GitHub Actions (Prettier, Lint, Typecheck & Build)
+.prettierrc                         # Konfigurasi Prettier
+.prettierignore                     # File/folder yang dikecualikan dari Prettier
+components.json                     # Konfigurasi shadcn/ui (aria-maia + hugeicons)
 src/
-├── app/                        # Next.js App Router (routing & BFF route handlers)
-│   ├── (auth)/login/           # Halaman login
-│   ├── (admin)/                # Halaman backoffice terproteksi layout admin
+├── app/                            # Next.js App Router (routing & BFF route handlers)
+│   ├── (auth)/login/               # Halaman login
+│   ├── (admin)/                    # Halaman backoffice terproteksi layout admin
 │   │   ├── dashboard/
-│   │   └── master-data/        # departments, job-locations, job-levels, employment-types, skills
+│   │   ├── master-data/            # departments, job-locations, job-levels, employment-types, skills
+│   │   └── recruitment/            # job-postings, job-postings/new, job-postings/[id]
 │   └── api/
-│       ├── auth/               # login & logout cookie handlers
-│       └── proxy/[...path]/    # Proxy BFF ke backend API
-├── components/                 # Komponen UI reusable & layout lintas fitur
-│   ├── layout/                 # AdminShell
-│   ├── providers/              # QueryProvider
-│   └── ui/                     # DataTable, Modal, Pagination, StatusBadge
-├── features/                   # Modul bisnis berbasis fitur (api/, hooks/, components/)
+│       ├── auth/                   # login & logout cookie handlers
+│       └── proxy/[...path]/        # Proxy BFF ke backend API
+├── components/                     # Komponen UI reusable & layout lintas fitur
+│   ├── layout/                     # AdminShell (shadcn Sidebar + Hugeicons)
+│   ├── providers/                  # QueryProvider
+│   └── ui/                         # Komponen shadcn/ui + DataTable, DataPagination, Modal, ConfirmDeleteModal, ErrorBanner, PageHeader, StatusBadge
+├── features/                       # Modul bisnis berbasis fitur (api/, hooks/, components/)
 │   ├── auth/
-│   └── master-data/            # departments, employment-types, job-levels, job-locations, regions, skills
-└── lib/                        # Konfigurasi HTTP client, OpenAPI schema, auth cookie, & hooks/utils umum
-    ├── api/                    # axios.ts, schema.d.ts
-    ├── auth/                   # cookie.ts
-    ├── hooks/                  # use-debounce.ts
-    └── utils/                  # cn.ts
+│   ├── master-data/                # departments, employment-types, job-levels, job-locations, regions, skills
+│   └── recruitment/                # job-postings
+├── hooks/                          # Shared React hooks (use-mobile.ts)
+└── lib/                            # Konfigurasi HTTP client, OpenAPI schema, auth cookie, & utils umum
+    ├── api/                        # axios.ts, schema.d.ts
+    ├── auth/                       # cookie.ts
+    ├── hooks/                      # use-debounce.ts
+    ├── utils.ts                    # cn helper (shadcn)
+    └── utils/                      # cn.ts, format.ts
 ```
 
 ### Aturan Penulisan Kode
@@ -129,9 +144,10 @@ src/
 Workflow CI berada di `.github/workflows/ci.yml` dengan job **`Lint, Typecheck & Build`** yang menjalankan:
 
 1. `bun install --frozen-lockfile`
-2. `bun run lint`
-3. `bun run typecheck`
-4. `bun run build`
+2. `bun run format:check`
+3. `bun run lint`
+4. `bun run typecheck`
+5. `bun run build`
 
 Alur branch yang digunakan:
 
@@ -140,6 +156,8 @@ Alur branch yang digunakan:
 - Sebelum push, verifikasi secara lokal dengan:
 
   ```bash
+  bun run format
+  bun run format:check
   bun run lint
   bun run typecheck
   bun run build
