@@ -6,12 +6,14 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   employmentTypeApi,
   type CreateEmploymentTypePayload,
-  type UpdateEmploymentTypePayload,
   type ListEmploymentTypeParams,
+  type UpdateEmploymentTypePayload,
 } from "@/features/master-data/employment-types/api/employment-type.api";
+import { extractApiError } from "@/lib/api/axios";
 
 export const employmentTypeKeys = {
   all: ["master-data", "employment-types"] as const,
@@ -35,6 +37,10 @@ export function useCreateEmploymentType() {
       employmentTypeApi.create(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: employmentTypeKeys.all });
+      toast.success("Tipe pekerjaan berhasil ditambahkan");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal menambahkan tipe pekerjaan"));
     },
   });
 }
@@ -52,6 +58,10 @@ export function useUpdateEMploymentType() {
     }) => employmentTypeApi.update(id, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: employmentTypeKeys.all });
+      toast.success("Tipe pekerjaan berhasil diperbarui");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal memperbarui tipe pekerjaan"));
     },
   });
 }
@@ -63,6 +73,10 @@ export function useDeleteEmploymentType() {
     mutationFn: (id: string) => employmentTypeApi.remove(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: employmentTypeKeys.all });
+      toast.success("Tipe pekerjaan berhasil dihapus");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal menghapus tipe pekerjaan"));
     },
   });
 }

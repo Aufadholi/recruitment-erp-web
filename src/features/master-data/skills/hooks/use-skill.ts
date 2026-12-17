@@ -6,6 +6,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { extractApiError } from "@/lib/api/axios";
 import {
   skillApi,
   type CreateSkillPayload,
@@ -34,6 +36,10 @@ export function useCreateSkill() {
     mutationFn: (payload: CreateSkillPayload) => skillApi.create(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: skillKeys.all });
+      toast.success("Skill berhasil ditambahkan");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal menambahkan skill"));
     },
   });
 }
@@ -51,6 +57,10 @@ export function useUpdateSkill() {
     }) => skillApi.update(id, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: skillKeys.all });
+      toast.success("Skill berhasil diperbarui");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal memperbarui skill"));
     },
   });
 }
@@ -62,6 +72,10 @@ export function useDeleteSkill() {
     mutationFn: (id: string) => skillApi.remove(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: skillKeys.all });
+      toast.success("Skill berhasil dihapus");
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, "Gagal menghapus skill"));
     },
   });
 }

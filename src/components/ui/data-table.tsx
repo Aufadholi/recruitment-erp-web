@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils/cn";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 export interface ColumnDef<T> {
   key: string;
@@ -16,6 +17,7 @@ interface DataTableProps<T> {
   isLoading?: boolean;
   skeletonRows?: number;
   emptyMessage?: string;
+  embedded?: boolean;
 }
 
 export function DataTable<T>({
@@ -25,18 +27,24 @@ export function DataTable<T>({
   isLoading = false,
   skeletonRows = 5,
   emptyMessage = "Belum ada data yang tersedia.",
+  embedded = false,
 }: DataTableProps<T>) {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div
+      className={cn(
+        "overflow-hidden bg-card",
+        !embedded && "rounded-xl border border-border"
+      )}
+    >
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+          <thead className="border-b border-border text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
                   className={cn(
-                    "px-4 py-3 whitespace-nowrap",
+                    "px-5 py-3.5 whitespace-nowrap",
                     col.headerClassName
                   )}
                 >
@@ -46,13 +54,13 @@ export function DataTable<T>({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-border/70">
             {isLoading ? (
               Array.from({ length: skeletonRows }).map((_, rowIdx) => (
                 <tr key={`skeleton-${rowIdx}`}>
                   {columns.map((col) => (
-                    <td key={col.key} className="px-4 py-3.5">
-                      <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" />
+                    <td key={col.key} className="px-5 py-4">
+                      <Skeleton className="h-4 w-3/4 rounded-md bg-secondary" />
                     </td>
                   ))}
                 </tr>
@@ -61,7 +69,7 @@ export function DataTable<T>({
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="px-4 py-12 text-center text-sm text-slate-500"
+                  className="px-5 py-12 text-center text-sm text-muted-foreground"
                 >
                   {emptyMessage}
                 </td>
@@ -70,13 +78,13 @@ export function DataTable<T>({
               data.map((row) => (
                 <tr
                   key={rowKey(row)}
-                  className="transition hover:bg-slate-50/80"
+                  className="transition hover:bg-secondary/35"
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
                       className={cn(
-                        "px-4 py-3 text-slate-700",
+                        "px-5 py-3.5 text-foreground/90",
                         col.cellClassName
                       )}
                     >

@@ -1,19 +1,37 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, Loader2, Plus, Trash2 } from "lucide-react";
-import { extractApiError } from "@/lib/api/axios";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  fromDateTimeLocalValue,
-  toDateTimeLocalValue,
-} from "@/lib/utils/format";
+  ArrowLeft02Icon,
+  Delete02Icon,
+  Loading03Icon,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons";
+import { Badge } from "@/components/ui/badge";
+import { Button, LinkButton } from "@/components/ui/button";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { useDepartments } from "@/features/master-data/departments/hooks/use-departmen";
 import { useEmploymentTypes } from "@/features/master-data/employment-types/hooks/use-employment-types";
 import { useJobLevelType } from "@/features/master-data/job-levels/hooks/use-job-level";
 import { useJobLocation } from "@/features/master-data/job-locations/hooks/use-job-location";
 import { useSkills } from "@/features/master-data/skills/hooks/use-skill";
+import { extractApiError } from "@/lib/api/axios";
+import { cn } from "@/lib/utils";
+import {
+  fromDateTimeLocalValue,
+  toDateTimeLocalValue,
+} from "@/lib/utils/format";
 import type {
   AdminJobPostingDetail,
   JobSkillInput,
@@ -50,7 +68,6 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
   const createMutation = useCreateJobPosting();
   const updateMutation = useUpdateJobPosting();
 
-  // Muat opsi aktif dari 5 Master Data
   const departmentsQuery = useDepartments({ status: "active", limit: 100 });
   const locationsQuery = useJobLocation({ status: "active", limit: 100 });
   const levelsQuery = useJobLevelType({ status: "active", limit: 100 });
@@ -66,7 +83,6 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
     [skillsQuery.data]
   );
 
-  // State form
   const [code, setCode] = useState(initialData?.code ?? "");
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [departmentId, setDepartmentId] = useState(
@@ -175,6 +191,13 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
     e.preventDefault();
     setValidationError(null);
 
+    if (!departmentId || !jobLocationId || !jobLevelId || !employmentTypeId) {
+      setValidationError(
+        "Department, Lokasi Penempatan, Job Level, dan Employment Type wajib dipilih."
+      );
+      return;
+    }
+
     const parsedMin = salaryMin.trim()
       ? Number.parseInt(salaryMin, 10)
       : undefined;
@@ -243,7 +266,7 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
         salary_max: parsedMax,
         is_salary_visible: isSalaryVisible,
         expires_at: parsedExpiresAt,
-        skills: selectedSkills.length > 0 ? selectedSkills : undefined,
+        skills: selectedSkills,
       },
       {
         onSuccess: () => router.push("/recruitment/job-postings"),
@@ -254,37 +277,38 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="flex items-center justify-between">
-        <Link
+        <LinkButton
           href="/recruitment/job-postings"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          variant="ghost"
+          size="sm"
+          className="px-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <HugeiconsIcon
+            icon={ArrowLeft02Icon}
+            strokeWidth={1.8}
+            className="size-4"
+          />
           Kembali ke Daftar Lowongan
-        </Link>
+        </LinkButton>
       </div>
 
-      {displayedError && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{displayedError}</span>
-        </div>
-      )}
+      <ErrorBanner message={displayedError} />
 
       {/* Section 1: Informasi Posisi */}
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-semibold text-slate-900">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-6">
+        <h2 className="text-base font-semibold text-foreground">
           Informasi Utama Lowongan
         </h2>
 
-        <div className="grid gap-4 ">
+        <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label
               htmlFor="job-code"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Kode Lowongan
             </label>
-            <input
+            <Input
               id="job-code"
               type="text"
               required
@@ -293,18 +317,18 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Contoh: REQ-2026-001"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+              className="uppercase"
             />
           </div>
 
           <div className="sm:col-span-2">
             <label
               htmlFor="job-title"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Judul Posisi
             </label>
-            <input
+            <Input
               id="job-title"
               type="text"
               required
@@ -313,7 +337,6 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Senior Backend Engineer (Go)"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
             />
           </div>
         </div>
@@ -322,93 +345,128 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
           <div>
             <label
               htmlFor="job-dept"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Department
             </label>
-            <select
-              id="job-dept"
-              required
-              value={departmentId}
-              onChange={(e) => setDepartmentId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+            <Select
+              aria-label="Department"
+              selectedKey={departmentId || null}
+              onSelectionChange={(key) => {
+                if (key) setDepartmentId(String(key));
+              }}
+              className="w-full"
             >
-              <option value="">-- Pilih Departemen --</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.code} — {d.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="job-dept" className="w-full">
+                <SelectValue>
+                  {departments.find((d) => d.id === departmentId)
+                    ? `${departments.find((d) => d.id === departmentId)!.code} — ${departments.find((d) => d.id === departmentId)!.name}`
+                    : "-- Pilih Departemen --"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {departments.map((d) => (
+                  <SelectItem key={d.id} id={d.id}>
+                    {d.code} — {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
             <label
               htmlFor="job-location"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Lokasi Penempatan
             </label>
-            <select
-              id="job-location"
-              required
-              value={jobLocationId}
-              onChange={(e) => setJobLocationId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+            <Select
+              aria-label="Lokasi Penempatan"
+              selectedKey={jobLocationId || null}
+              onSelectionChange={(key) => {
+                if (key) setJobLocationId(String(key));
+              }}
+              className="w-full"
             >
-              <option value="">-- Pilih Lokasi Kerja --</option>
-              {locations.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.name} ({loc.city})
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="job-location" className="w-full">
+                <SelectValue>
+                  {locations.find((loc) => loc.id === jobLocationId)
+                    ? `${locations.find((loc) => loc.id === jobLocationId)!.name} (${locations.find((loc) => loc.id === jobLocationId)!.city})`
+                    : "-- Pilih Lokasi Kerja --"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {locations.map((loc) => (
+                  <SelectItem key={loc.id} id={loc.id}>
+                    {loc.name} ({loc.city})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
             <label
               htmlFor="job-level"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Job Level
             </label>
-            <select
-              id="job-level"
-              required
-              value={jobLevelId}
-              onChange={(e) => setJobLevelId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+            <Select
+              aria-label="Job Level"
+              selectedKey={jobLevelId || null}
+              onSelectionChange={(key) => {
+                if (key) setJobLevelId(String(key));
+              }}
+              className="w-full"
             >
-              <option value="">-- Pilih Tingkatan Level --</option>
-              {levels.map((lvl) => (
-                <option key={lvl.id} value={lvl.id}>
-                  {lvl.name} ({lvl.code})
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="job-level" className="w-full">
+                <SelectValue>
+                  {levels.find((lvl) => lvl.id === jobLevelId)
+                    ? `${levels.find((lvl) => lvl.id === jobLevelId)!.name} (${levels.find((lvl) => lvl.id === jobLevelId)!.code})`
+                    : "-- Pilih Tingkatan Level --"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {levels.map((lvl) => (
+                  <SelectItem key={lvl.id} id={lvl.id}>
+                    {lvl.name} ({lvl.code})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
             <label
               htmlFor="job-emptype"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Employment Type
             </label>
-            <select
-              id="job-emptype"
-              required
-              value={employmentTypeId}
-              onChange={(e) => setEmploymentTypeId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+            <Select
+              aria-label="Employment Type"
+              selectedKey={employmentTypeId || null}
+              onSelectionChange={(key) => {
+                if (key) setEmploymentTypeId(String(key));
+              }}
+              className="w-full"
             >
-              <option value="">-- Pilih Tipe Pekerjaan --</option>
-              {empTypes.map((et) => (
-                <option key={et.id} value={et.id}>
-                  {et.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="job-emptype" className="w-full">
+                <SelectValue>
+                  {empTypes.find((et) => et.id === employmentTypeId)?.name ??
+                    "-- Pilih Tipe Pekerjaan --"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {empTypes.map((et) => (
+                  <SelectItem key={et.id} id={et.id}>
+                    {et.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -416,32 +474,39 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
           <div>
             <label
               htmlFor="job-workmode"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Mode Kerja
             </label>
-            <select
-              id="job-workmode"
-              value={workMode}
-              onChange={(e) => setWorkMode(e.target.value as WorkMode)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+            <Select
+              aria-label="Mode Kerja"
+              selectedKey={workMode}
+              onSelectionChange={(key) => {
+                if (key) setWorkMode(String(key) as WorkMode);
+              }}
+              className="w-full"
             >
-              {WORK_MODE_OPTIONS.map((wm) => (
-                <option key={wm.value} value={wm.value}>
-                  {wm.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="job-workmode" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {WORK_MODE_OPTIONS.map((wm) => (
+                  <SelectItem key={wm.value} id={wm.value}>
+                    {wm.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
             <label
               htmlFor="job-headcount"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Kebutuhan Kandidat (Headcount)
             </label>
-            <input
+            <Input
               id="job-headcount"
               type="number"
               required
@@ -449,31 +514,30 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
               max={500}
               value={headcount}
               onChange={(e) => setHeadcount(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="job-expires"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
-              Batas Lamaran <span className="text-slate-400">(opsional)</span>
+              Batas Lamaran{" "}
+              <span className="text-muted-foreground">(opsional)</span>
             </label>
-            <input
+            <Input
               id="job-expires"
               type="datetime-local"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
             />
           </div>
         </div>
       </section>
 
       {/* Section 2: Kompensasi */}
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-semibold text-slate-900">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-6">
+        <h2 className="text-base font-semibold text-foreground">
           Kompensasi & Visibilitas Gaji
         </h2>
 
@@ -481,29 +545,30 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
           <div>
             <label
               htmlFor="job-currency"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
               Mata Uang
             </label>
-            <input
+            <Input
               id="job-currency"
               type="text"
               maxLength={3}
               value={salaryCurrency}
               onChange={(e) => setSalaryCurrency(e.target.value)}
               placeholder="IDR"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+              className="uppercase"
             />
           </div>
 
           <div>
             <label
               htmlFor="job-sal-min"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
-              Gaji Minimum <span className="text-slate-400">(opsional)</span>
+              Gaji Minimum{" "}
+              <span className="text-muted-foreground">(opsional)</span>
             </label>
-            <input
+            <Input
               id="job-sal-min"
               type="number"
               min={0}
@@ -511,18 +576,18 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
               value={salaryMin}
               onChange={(e) => setSalaryMin(e.target.value)}
               placeholder="Contoh: 10000000"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="job-sal-max"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-foreground"
             >
-              Gaji Maksimum <span className="text-slate-400">(opsional)</span>
+              Gaji Maksimum{" "}
+              <span className="text-muted-foreground">(opsional)</span>
             </label>
-            <input
+            <Input
               id="job-sal-max"
               type="number"
               min={0}
@@ -530,68 +595,80 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
               value={salaryMax}
               onChange={(e) => setSalaryMax(e.target.value)}
               placeholder="Contoh: 16000000"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
             />
           </div>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5">
           <input
             type="checkbox"
             checked={isSalaryVisible}
             onChange={(e) => setIsSalaryVisible(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+            className="h-4 w-4 rounded border-border accent-primary"
           />
-          <span className="text-sm text-slate-700">
+          <span className="text-sm text-foreground">
             Tampilkan rentang gaji secara terbuka di Portal Karier Publik
           </span>
         </label>
       </section>
 
       {/* Section 3: Kualifikasi Skills */}
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-6">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-foreground">
             Kualifikasi Skills
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Pilih kompetensi dari master data Skills dan tentukan apakah
             bersifat wajib atau nilai tambah.
           </p>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row">
-          <select
+          <Select
             aria-label="Pilih skill untuk ditambahkan"
-            value={pendingSkillId}
-            onChange={(e) => setPendingSkillId(e.target.value)}
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+            selectedKey={pendingSkillId || null}
+            onSelectionChange={(key) => {
+              if (key) setPendingSkillId(String(key));
+            }}
+            className="flex-1"
           >
-            <option value="">-- Pilih Skill dari Katalog --</option>
-            {availableSkills.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} {s.category ? `(${s.category})` : ""}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full">
+              <SelectValue>
+                {availableSkills.find((s) => s.id === pendingSkillId)?.name ??
+                  "-- Pilih Skill dari Katalog --"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {availableSkills.map((s) => (
+                <SelectItem key={s.id} id={s.id}>
+                  {s.name} {s.category ? `(${s.category})` : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-          <button
+          <Button
             type="button"
-            disabled={!pendingSkillId}
-            onClick={handleAddSkill}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-600 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+            variant="secondary"
+            isDisabled={!pendingSkillId}
+            onPress={handleAddSkill}
           >
-            <Plus className="h-4 w-4" />
+            <HugeiconsIcon
+              icon={PlusSignIcon}
+              strokeWidth={2}
+              className="size-4"
+            />
             Tambahkan Skill
-          </button>
+          </Button>
         </div>
 
         {selectedSkills.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-200 py-4 text-center text-xs text-slate-400">
+          <p className="rounded-lg border border-dashed border-border py-4 text-center text-xs text-muted-foreground">
             Belum ada skill yang dipasang pada lowongan ini.
           </p>
         ) : (
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200">
+          <div className="divide-y divide-border rounded-lg border border-border bg-background">
             {selectedSkills.map((item) => {
               const info = skillById.get(item.skill_id);
               return (
@@ -599,38 +676,50 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
                   key={item.skill_id}
                   className="flex items-center justify-between gap-3 px-4 py-2.5"
                 >
-                  <div>
-                    <span className="text-sm font-medium text-slate-900">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-foreground">
                       {info?.name ?? item.skill_id}
                     </span>
                     {info?.category && (
-                      <span className="ml-2 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                      <Badge
+                        variant="outline"
+                        className="border-indigo-400/20 bg-indigo-500/20 text-indigo-300"
+                      >
                         {info.category}
-                      </span>
+                      </Badge>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <button
+                  <div className="flex items-center gap-2">
+                    <Button
                       type="button"
-                      onClick={() => handleToggleSkillRequired(item.skill_id)}
-                      className={`rounded-full px-2.5 py-1 text-xs font-medium transition ${
+                      size="xs"
+                      variant="outline"
+                      onPress={() => handleToggleSkillRequired(item.skill_id)}
+                      className={cn(
+                        "rounded-full",
                         item.is_required
-                          ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/20"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                      }`}
+                          ? "border-[#948979]/40 bg-[#948979]/20 text-primary"
+                          : "border-border bg-secondary text-muted-foreground"
+                      )}
                     >
                       {item.is_required ? "Wajib (Required)" : "Nilai Plus"}
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                       type="button"
-                      onClick={() => handleRemoveSkill(item.skill_id)}
-                      title="Hapus skill"
-                      className="rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      variant="outline"
+                      size="icon-xs"
+                      aria-label="Hapus skill"
+                      onPress={() => handleRemoveSkill(item.skill_id)}
+                      className="border-border bg-card text-muted-foreground hover:border-red-500/40 hover:text-red-400"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <HugeiconsIcon
+                        icon={Delete02Icon}
+                        strokeWidth={1.8}
+                        className="size-3.5"
+                      />
+                    </Button>
                   </div>
                 </div>
               );
@@ -640,102 +729,96 @@ function JobPostingFormContent({ initialData }: JobPostingFormProps) {
       </section>
 
       {/* Section 4: Deskripsi & Persyaratan */}
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-semibold text-slate-900">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-6">
+        <h2 className="text-base font-semibold text-foreground">
           Detail Pekerjaan
         </h2>
 
         <div>
           <label
             htmlFor="job-summary"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-foreground"
           >
-            Ringkasan Singkat <span className="text-slate-400">(opsional)</span>
+            Ringkasan Singkat{" "}
+            <span className="text-muted-foreground">(opsional)</span>
           </label>
-          <input
+          <Input
             id="job-summary"
             type="text"
             maxLength={300}
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="Ringkasan 1–2 kalimat yang tampil pada kartu lowongan"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
           />
         </div>
 
         <div>
           <label
             htmlFor="job-desc"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-foreground"
           >
             Deskripsi Pekerjaan
           </label>
-          <textarea
+          <Textarea
             id="job-desc"
             required
             rows={5}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Tanggung jawab utama dan ruang lingkup pekerjaan..."
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
           />
         </div>
 
         <div>
           <label
             htmlFor="job-req"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-foreground"
           >
             Kualifikasi / Persyaratan
           </label>
-          <textarea
+          <Textarea
             id="job-req"
             required
             rows={5}
             value={requirements}
             onChange={(e) => setRequirements(e.target.value)}
             placeholder="Pendidikan, pengalaman kerja, dan keahlian yang dibutuhkan..."
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
           />
         </div>
 
         <div>
           <label
             htmlFor="job-benefits"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-foreground"
           >
             Benefit & Fasilitas{" "}
-            <span className="text-slate-400">(opsional)</span>
+            <span className="text-muted-foreground">(opsional)</span>
           </label>
-          <textarea
+          <Textarea
             id="job-benefits"
             rows={3}
             value={benefits}
             onChange={(e) => setBenefits(e.target.value)}
             placeholder="BPJS, asuransi kesehatan, tunjangan perangkat, dsb..."
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
           />
         </div>
       </section>
 
       {/* Footer Submit */}
       <div className="flex items-center justify-end gap-3">
-        <Link
-          href="/recruitment/job-postings"
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
+        <LinkButton href="/recruitment/job-postings" variant="outline">
           Batal
-        </Link>
-        <button
-          type="submit"
-          disabled={activeMutation.isPending}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        </LinkButton>
+        <Button type="submit" isDisabled={activeMutation.isPending}>
           {activeMutation.isPending && (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <HugeiconsIcon
+              icon={Loading03Icon}
+              strokeWidth={1.8}
+              className="size-4 animate-spin"
+            />
           )}
           {isEdit ? "Simpan Perubahan" : "Simpan sebagai Draft"}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -1,16 +1,32 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Delete02Icon,
+  PencilEdit02Icon,
+  PlusSignIcon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
+import { Button } from "@/components/ui/button";
+import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
+import { Pagination } from "@/components/ui/data-pagination";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
-import { Pagination } from "@/components/ui/pagination";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PermissionGuard } from "@/features/auth/components/permission-guard";
-import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
-import { ErrorBanner } from "@/components/ui/error-banner";
-import { formatDateTime } from "@/lib/utils/format";
 import { extractApiError } from "@/lib/api/axios";
 import { useDebounce } from "@/lib/hooks/use-debounce";
+import { formatDateTime } from "@/lib/utils/format";
 import type {
   JobLocationItem,
   MasterStatusFilter,
@@ -51,6 +67,7 @@ export function JobLocationsView() {
   });
 
   const deleteMutation = useDeleteJobLocation();
+  const { reset: resetDelete } = deleteMutation;
 
   const items = query.data?.data ?? [];
   const meta = query.data?.meta;
@@ -67,10 +84,10 @@ export function JobLocationsView() {
 
   const openDeleteModal = useCallback(
     (item: JobLocationItem) => {
-      deleteMutation.reset();
+      resetDelete();
       setDeletingItem(item);
     },
-    [deleteMutation]
+    [resetDelete]
   );
 
   function handleConfirmDelete() {
@@ -85,19 +102,19 @@ export function JobLocationsView() {
       {
         key: "code",
         header: "Kode",
-        cellClassName: "font-mono text-xs font-semibold text-slate-900",
+        cellClassName: "font-mono text-xs font-semibold text-foreground",
         cell: (row) => row.code,
       },
       {
         key: "name",
         header: "Nama Lokasi",
-        cellClassName: "font-medium text-slate-900",
+        cellClassName: "font-medium text-foreground",
         cell: (row) => row.name,
       },
       {
         key: "region",
         header: "Kota / Wilayah",
-        cellClassName: "text-slate-600",
+        cellClassName: "text-muted-foreground",
         cell: (row) => formatRegion(row),
       },
       {
@@ -107,13 +124,14 @@ export function JobLocationsView() {
           <StatusBadge
             label={row.is_active ? "Aktif" : "Nonaktif"}
             variant={row.is_active ? "success" : "neutral"}
+            showDot={row.is_active}
           />
         ),
       },
       {
         key: "updated_at",
         header: "Terakhir Diubah",
-        cellClassName: "text-xs text-slate-500 whitespace-nowrap",
+        cellClassName: "text-xs text-muted-foreground whitespace-nowrap",
         cell: (row) => formatDateTime(row.updated_at),
       },
       {
@@ -123,23 +141,35 @@ export function JobLocationsView() {
         cellClassName: "text-right whitespace-nowrap",
         cell: (row) => (
           <PermissionGuard permission="job_locations:write">
-            <div className="inline-flex items-center justify-end gap-1">
-              <button
+            <div className="inline-flex items-center justify-end gap-1.5">
+              <Button
                 type="button"
-                onClick={() => openEditModal(row)}
-                title="Edit lokasi"
-                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600"
+                variant="outline"
+                size="icon-sm"
+                aria-label="Edit lokasi"
+                onPress={() => openEditModal(row)}
+                className="border-border bg-background text-muted-foreground hover:text-foreground"
               >
-                <Pencil className="h-4 w-4" />
-              </button>
-              <button
+                <HugeiconsIcon
+                  icon={PencilEdit02Icon}
+                  strokeWidth={1.8}
+                  className="size-3.5"
+                />
+              </Button>
+              <Button
                 type="button"
-                onClick={() => openDeleteModal(row)}
-                title="Hapus lokasi"
-                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                variant="outline"
+                size="icon-sm"
+                aria-label="Hapus lokasi"
+                onPress={() => openDeleteModal(row)}
+                className="border-border bg-background text-muted-foreground hover:border-red-500/40 hover:text-red-400"
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
+                <HugeiconsIcon
+                  icon={Delete02Icon}
+                  strokeWidth={1.8}
+                  className="size-3.5"
+                />
+              </Button>
             </div>
           </PermissionGuard>
         ),
@@ -149,60 +179,25 @@ export function JobLocationsView() {
   );
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">
-            Job Locations
-          </h1>
-          <p className="text-sm text-slate-500">
-            Kelola daftar kantor cabang, kota, dan area penempatan kandidat.
-          </p>
-        </div>
-
-        <PermissionGuard permission="job_locations:write">
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Lokasi
-          </button>
-        </PermissionGuard>
-      </div>
-
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Cari berdasarkan kode, nama kantor, atau kota..."
-            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
-          />
-        </div>
-
-        <select
-          aria-label="Filter status lokasi"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as MasterStatusFilter);
-            setPage(1);
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
-        >
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        sectionLabel="Master Data"
+        currentLabel="Job Locations"
+        title="Job Locations"
+        description="Kelola daftar kantor cabang, kota, dan area penempatan kandidat."
+        action={
+          <PermissionGuard permission="job_locations:write">
+            <Button type="button" onPress={openCreateModal}>
+              <HugeiconsIcon
+                icon={PlusSignIcon}
+                strokeWidth={2}
+                className="size-4"
+              />
+              Tambah Lokasi
+            </Button>
+          </PermissionGuard>
+        }
+      />
 
       {query.isError && (
         <ErrorBanner
@@ -210,8 +205,51 @@ export function JobLocationsView() {
         />
       )}
 
-      <div>
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <HugeiconsIcon
+              icon={Search01Icon}
+              strokeWidth={1.8}
+              className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari berdasarkan kode, nama kantor, atau kota..."
+              className="pl-9"
+            />
+          </div>
+
+          <Select
+            aria-label="Filter status lokasi"
+            selectedKey={status}
+            onSelectionChange={(key) => {
+              if (key) {
+                setStatus(String(key) as MasterStatusFilter);
+                setPage(1);
+              }
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUS_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} id={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <DataTable
+          embedded
           columns={columns}
           data={items}
           rowKey={(row) => row.id}
@@ -224,16 +262,14 @@ export function JobLocationsView() {
         />
 
         {meta && (
-          <div className="-mt-px rounded-b-xl border border-t-0 border-slate-200">
-            <Pagination
-              page={meta.page}
-              limit={meta.limit}
-              total={meta.total_items}
-              totalPages={meta.total_pages}
-              isFetching={query.isFetching}
-              onPageChange={setPage}
-            />
-          </div>
+          <Pagination
+            page={meta.page}
+            limit={meta.limit}
+            total={meta.total_items}
+            totalPages={meta.total_pages}
+            isFetching={query.isFetching}
+            onPageChange={setPage}
+          />
         )}
       </div>
 
@@ -257,7 +293,10 @@ export function JobLocationsView() {
         isPending={deleteMutation.isPending}
         errorMessage={
           deleteMutation.isError
-            ? extractApiError(deleteMutation.error, "Gagal menghapus job level")
+            ? extractApiError(
+                deleteMutation.error,
+                "Gagal menghapus lokasi kerja"
+              )
             : null
         }
       />
