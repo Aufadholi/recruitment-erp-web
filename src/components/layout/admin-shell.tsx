@@ -15,6 +15,7 @@ import {
   Location01Icon,
   Logout03Icon,
   Wrench01Icon,
+  UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -53,16 +54,22 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
-    title: "Recruitment",
-    items: [
-      {
-        label: "Job Postings",
-        href: "/recruitment/job-postings",
-        icon: Briefcase01Icon,
-        permission: "job_postings:read",
-      },
-    ],
-  },
+  title: "Recruitment",
+  items: [
+    {
+      label: "Job Postings",
+      href: "/recruitment/job-postings",
+      icon: Briefcase01Icon,
+      permission: "job_postings:read",
+    },
+    {
+      label: "Applications",
+      href: "/recruitment/applications",
+      icon: UserGroupIcon,
+      permission: "applications:read",
+    },
+  ],
+},
   {
     title: "Master Data",
     items: [
@@ -173,7 +180,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <SidebarFooter className="border-t border-sidebar-border p-3">
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton
+                {/* <SidebarMenuButton
                   href="/jobs"
                   target="_blank"
                   className="justify-between text-xs text-sidebar-foreground hover:bg-sidebar-accent hover:text-foreground"
@@ -191,7 +198,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     strokeWidth={1.8}
                     className="size-3.5 shrink-0 text-muted-foreground"
                   />
-                </SidebarMenuButton>
+                </SidebarMenuButton> */}
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
