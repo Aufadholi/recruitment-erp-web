@@ -48,6 +48,10 @@ async function forwardRequest(request: NextRequest, context: ProxyContext) {
 
   const responseBuffer = await upstream.arrayBuffer();
   const responseHeaders = new Headers();
+  for (const key of ["content-type", "content-disposition", "cache-control"]) {
+    const val = upstream.headers.get(key);
+    if (val) responseHeaders.set(key, val);
+  }
   const upstreamContentType = upstream.headers.get("content-type");
   if (upstreamContentType) {
     responseHeaders.set("content-type", upstreamContentType);

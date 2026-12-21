@@ -4,6 +4,74 @@
  */
 
 export interface paths {
+    "/api/v1/admin/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all job applications with filters */
+        get: operations["admin-list-applications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get application detail including profile snapshot and status logs */
+        get: operations["admin-get-application"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/applications/{id}/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download CV or profile photo attached to an application */
+        get: operations["admin-download-application-file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/applications/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Advance or reject application status (updates status_last automatically on REJECTED) */
+        patch: operations["admin-update-application-status"];
+        trace?: never;
+    };
     "/api/v1/admin/departments": {
         parameters: {
             query?: never;
@@ -277,6 +345,211 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/portal/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List authenticated applicant applications */
+        get: operations["portal-list-applications"];
+        put?: never;
+        /** Submit job application using completed applicant profile */
+        post: operations["portal-submit-application"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get applicant application detail with progress status logs */
+        get: operations["portal-get-application"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/applications/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw an active application (records previous stage in status_last) */
+        post: operations["portal-withdraw-application"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login applicant account */
+        post: operations["portal-login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register new applicant account */
+        post: operations["portal-register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download own uploaded CV, photo, or ijazah/nilai */
+        get: operations["portal-download-file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get authenticated applicant full profile */
+        get: operations["portal-get-me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save or update applicant profile (family, max 5 experiences, educations) */
+        put: operations["portal-update-profile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/profile/files/cv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload applicant CV (PDF, max 500 KB) */
+        post: operations["portal-upload-cv"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/profile/files/ijazah": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload applicant ijazah/nilai (PDF, max 500 KB) */
+        post: operations["portal-upload-ijazah"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/profile/files/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload applicant profile photo (JPG/PNG/WebP, max 500 KB) */
+        post: operations["portal-upload-photo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/employment-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active employment types for portal forms */
+        get: operations["list-public-employment-types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/jobs": {
         parameters: {
             query?: never;
@@ -366,6 +639,50 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminApplicationDetail: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AdminApplicationDetail.json
+             */
+            readonly $schema?: string;
+            applicant: components["schemas"]["ApplicantBrief"];
+            code: string;
+            cv?: components["schemas"]["ApplicationFileRef"];
+            id: string;
+            job: components["schemas"]["JobRef"];
+            photo?: components["schemas"]["ApplicationFileRef"];
+            profile_snapshot: components["schemas"]["ApplicantProfile"];
+            status: string;
+            status_last?: string;
+            status_logs: components["schemas"]["StatusLogItem"][] | null;
+            /** Format: date-time */
+            submitted_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        AdminApplicationItem: {
+            applicant: components["schemas"]["ApplicantBrief"];
+            code: string;
+            id: string;
+            job: components["schemas"]["JobRef"];
+            status: string;
+            status_last?: string;
+            /** Format: date-time */
+            submitted_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        AdminApplicationListOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AdminApplicationListOutputBody.json
+             */
+            readonly $schema?: string;
+            data: components["schemas"]["AdminApplicationItem"][] | null;
+            meta: components["schemas"]["PaginationMeta"];
+        };
         AdminJobPostingDetail: {
             /**
              * Format: uri
@@ -439,6 +756,107 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
             work_mode: string;
+        };
+        AdminUpdateStatusInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AdminUpdateStatusInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Catatan HR untuk log perpindahan status */
+            note?: string;
+            /**
+             * @description Status tahapan tujuan
+             * @enum {string}
+             */
+            status: "PSIKOTEST" | "DISC" | "KRAEPELIN" | "ACCEPTED" | "REJECTED";
+        };
+        ApplicantBrief: {
+            code: string;
+            email: string;
+            full_name: string;
+            id: string;
+            phone: string;
+        };
+        ApplicantFileItem: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ApplicantFileItem.json
+             */
+            readonly $schema?: string;
+            /** Format: date-time */
+            created_at: string;
+            /** @example /api/v1/portal/files/019... */
+            download_path: string;
+            /** @example CV */
+            file_kind: string;
+            id: string;
+            /** @example application/pdf */
+            mime_type: string;
+            /** @example cv-budi.pdf */
+            original_name: string;
+            /**
+             * Format: int64
+             * @example 204800
+             */
+            size_bytes: number;
+        };
+        ApplicantProfile: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ApplicantProfile.json
+             */
+            readonly $schema?: string;
+            code: string;
+            cv?: components["schemas"]["ApplicantFileItem"];
+            educations: components["schemas"]["EducationItem"][] | null;
+            email: string;
+            experiences: components["schemas"]["ExperienceItem"][] | null;
+            family_members: components["schemas"]["FamilyMemberItem"][] | null;
+            full_name: string;
+            id: string;
+            ijazah_nilai?: components["schemas"]["ApplicantFileItem"];
+            is_profile_completed: boolean;
+            phone: string;
+            photo?: components["schemas"]["ApplicantFileItem"];
+            /** Format: date-time */
+            profile_completed_at?: string;
+        };
+        ApplicantSummary: {
+            code: string;
+            email: string;
+            full_name: string;
+            id: string;
+            is_profile_completed: boolean;
+            phone: string;
+            /** Format: date-time */
+            profile_completed_at?: string;
+        };
+        ApplicationFileRef: {
+            download_path: string;
+            file_kind: string;
+            id: string;
+            mime_type: string;
+            original_name: string;
+            /** Format: int64 */
+            size_bytes: number;
+        };
+        AuthOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AuthOutputBody.json
+             */
+            readonly $schema?: string;
+            access_token: string;
+            applicant: components["schemas"]["ApplicantSummary"];
+            /** Format: date-time */
+            expires_at: string;
+            /** @example Bearer */
+            token_type: string;
         };
         ChangeJobPostingStatusInputBody: {
             /**
@@ -659,6 +1077,31 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        EducationInput: {
+            description?: string;
+            /** @example S1 */
+            education_level: string;
+            /** @example 2024-08-31 */
+            end_date?: string;
+            institution_name: string;
+            is_current: boolean;
+            /** @example Teknik Informatika */
+            major?: string;
+            /** @example 2020-09-01 */
+            start_date: string;
+        };
+        EducationItem: {
+            description?: string;
+            education_level: string;
+            /** @example 2024-08-31 */
+            end_date?: string;
+            id: string;
+            institution_name: string;
+            is_current: boolean;
+            major?: string;
+            /** @example 2020-09-01 */
+            start_date: string;
+        };
         EmploymentTypeItem: {
             /**
              * Format: uri
@@ -674,6 +1117,11 @@ export interface components {
             name: string;
             /** Format: date-time */
             updated_at: string;
+        };
+        EmploymentTypeRef: {
+            code: string;
+            id: string;
+            name: string;
         };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
@@ -721,6 +1169,64 @@ export interface components {
              * @example https://example.com/errors/example
              */
             type: string;
+        };
+        ExperienceInput: {
+            city_name: string;
+            company_name: string;
+            /** @default Indonesia */
+            country: string;
+            description?: string;
+            employment_type_id: string;
+            /** @example 2025-06-30 */
+            end_date?: string;
+            is_current: boolean;
+            job_title: string;
+            province_code?: string;
+            province_name?: string;
+            /** @example 2024-01-01 */
+            start_date: string;
+        };
+        ExperienceItem: {
+            city_name: string;
+            company_name: string;
+            country: string;
+            description?: string;
+            employment_type: components["schemas"]["EmploymentTypeRef"];
+            /** @example 2025-06-30 */
+            end_date?: string;
+            id: string;
+            is_current: boolean;
+            job_title: string;
+            province_code?: string;
+            province_name?: string;
+            /** @example 2024-01-01 */
+            start_date: string;
+        };
+        FamilyMemberInput: {
+            /** Format: int32 */
+            age?: number;
+            education_level?: string;
+            full_name?: string;
+            occupation?: string;
+            phone?: string;
+            relation_label?: string;
+            /**
+             * @example FATHER
+             * @enum {string}
+             */
+            relation_type: "FATHER" | "MOTHER" | "EMERGENCY";
+        };
+        FamilyMemberItem: {
+            /** Format: int32 */
+            age?: number;
+            education_level?: string;
+            full_name?: string;
+            id: string;
+            occupation?: string;
+            phone?: string;
+            relation_label?: string;
+            /** @example FATHER */
+            relation_type: string;
         };
         HealthOutputBody: {
             /**
@@ -771,6 +1277,14 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        JobRef: {
+            code: string;
+            id: string;
+            slug: string;
+            status: string;
+            title: string;
+            work_mode: string;
+        };
         JobSkillInput: {
             is_required: boolean;
             skill_id: string;
@@ -798,6 +1312,21 @@ export interface components {
              */
             readonly $schema?: string;
             email: string;
+            password: string;
+        };
+        LoginInputBody1: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/LoginInputBody1.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: email
+             * @example budi@example.com
+             */
+            email: string;
+            /** @example Rahasia123! */
             password: string;
         };
         LoginOutputBody: {
@@ -894,6 +1423,57 @@ export interface components {
             /** Format: int64 */
             total_pages: number;
         };
+        PortalApplicationDetail: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/PortalApplicationDetail.json
+             */
+            readonly $schema?: string;
+            code: string;
+            cv?: components["schemas"]["ApplicationFileRef"];
+            id: string;
+            job: components["schemas"]["JobRef"];
+            photo?: components["schemas"]["ApplicationFileRef"];
+            profile_snapshot: components["schemas"]["ApplicantProfile"];
+            status: string;
+            status_last?: string;
+            status_logs: components["schemas"]["StatusLogItem"][] | null;
+            /** Format: date-time */
+            submitted_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        PortalApplicationItem: {
+            code: string;
+            id: string;
+            job: components["schemas"]["JobRef"];
+            status: string;
+            status_last?: string;
+            /** Format: date-time */
+            submitted_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        PortalApplicationListOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/PortalApplicationListOutputBody.json
+             */
+            readonly $schema?: string;
+            data: components["schemas"]["PortalApplicationItem"][] | null;
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        PublicEmploymentTypesOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/PublicEmploymentTypesOutputBody.json
+             */
+            readonly $schema?: string;
+            data: components["schemas"]["EmploymentTypeRef"][] | null;
+        };
         PublicJobPostingDetail: {
             /**
              * Format: uri
@@ -967,6 +1547,25 @@ export interface components {
             readonly $schema?: string;
             data: components["schemas"]["RegionItem"][] | null;
         };
+        RegisterInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/RegisterInputBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: email
+             * @example budi@example.com
+             */
+            email: string;
+            /** @example Budi Santoso */
+            full_name: string;
+            /** @example Rahasia123! */
+            password: string;
+            /** @example 081234567890 */
+            phone: string;
+        };
         SkillItem: {
             /**
              * Format: uri
@@ -983,6 +1582,26 @@ export interface components {
             slug: string;
             /** Format: date-time */
             updated_at: string;
+        };
+        StatusLogItem: {
+            actor_id?: string;
+            actor_type: string;
+            /** Format: date-time */
+            created_at: string;
+            from_status?: string;
+            id: string;
+            note?: string;
+            to_status: string;
+        };
+        SubmitApplicationInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/SubmitApplicationInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description UUID lowongan yang dilamar (harus berstatus PUBLISHED) */
+            job_posting_id: string;
         };
         UpdateInputBody: {
             /**
@@ -1135,6 +1754,19 @@ export interface components {
             /** @enum {string} */
             work_mode?: "ONSITE" | "HYBRID" | "REMOTE";
         };
+        UpdateProfileInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UpdateProfileInputBody.json
+             */
+            readonly $schema?: string;
+            educations: components["schemas"]["EducationInput"][] | null;
+            experiences: components["schemas"]["ExperienceInput"][] | null;
+            family_members: components["schemas"]["FamilyMemberInput"][] | null;
+            full_name: string;
+            phone: string;
+        };
         UserProfile: {
             /**
              * Format: uri
@@ -1148,6 +1780,16 @@ export interface components {
             permissions: string[] | null;
             role_code: string;
         };
+        WithdrawApplicationInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/WithdrawApplicationInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Alasan penarikan lamaran (opsional) */
+            note?: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1157,6 +1799,145 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "admin-list-applications": {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Cari berdasarkan kode lamaran, nama, atau email pelamar */
+                search?: string;
+                /** @description Filter berdasarkan UUID lowongan */
+                job_posting_id?: string;
+                status?: "" | "APPLIED" | "PSIKOTEST" | "DISC" | "KRAEPELIN" | "ACCEPTED" | "REJECTED" | "WITHDRAW";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminApplicationListOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "admin-get-application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminApplicationDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "admin-download-application-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "admin-update-application-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUpdateStatusInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminApplicationDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "list-departments": {
         parameters: {
             query?: {
@@ -1266,7 +2047,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1293,7 +2077,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -1397,7 +2184,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1426,7 +2216,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1453,7 +2246,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -1557,7 +2353,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1586,7 +2385,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1613,7 +2415,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -1719,7 +2524,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1748,7 +2556,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1775,7 +2586,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -1885,7 +2699,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1914,7 +2731,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1941,7 +2761,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -1974,7 +2797,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -2109,7 +2935,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2138,7 +2967,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2165,7 +2997,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -2214,6 +3049,454 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoginOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-list-applications": {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "" | "APPLIED" | "PSIKOTEST" | "DISC" | "KRAEPELIN" | "ACCEPTED" | "REJECTED" | "WITHDRAW";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalApplicationListOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-submit-application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitApplicationInputBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalApplicationDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-get-application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalApplicationDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-withdraw-application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawApplicationInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalApplicationDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginInputBody1"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterInputBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-download-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-get-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicantProfile"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-update-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicantProfile"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-upload-cv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description filename of the file being uploaded
+                     */
+                    filename?: string;
+                    /** @description general purpose name for multipart form value */
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicantFileItem"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-upload-ijazah": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description filename of the file being uploaded
+                     */
+                    filename?: string;
+                    /** @description general purpose name for multipart form value */
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicantFileItem"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "portal-upload-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description filename of the file being uploaded
+                     */
+                    filename?: string;
+                    /** @description general purpose name for multipart form value */
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicantFileItem"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-public-employment-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicEmploymentTypesOutputBody"];
                 };
             };
             /** @description Error */
