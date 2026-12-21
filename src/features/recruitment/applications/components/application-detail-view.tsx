@@ -120,7 +120,8 @@ export function ApplicationDetailView() {
 
   const isTerminal = isTerminalApplicationStatus(detail.status);
   const nextStage = NEXT_STAGE_MAP[detail.status as ApplicationStatus];
-  const isStopped = detail.status === "REJECTED" || detail.status === "WITHDRAW";
+  const isStopped =
+    detail.status === "REJECTED" || detail.status === "WITHDRAW";
   const effectiveStage = isStopped
     ? (detail.status_last ?? "APPLIED")
     : detail.status;
@@ -195,8 +196,7 @@ export function ApplicationDetailView() {
               } else if (isWithdrawnHere) {
                 boxClass = "border-amber-500/35 bg-amber-500/15 text-amber-300";
               } else if (isCurrent) {
-                boxClass =
-                  "border-[#948979]/50 bg-[#948979]/20 text-[#DFD0B8]";
+                boxClass = "border-[#948979]/50 bg-[#948979]/20 text-[#DFD0B8]";
               }
 
               return (
@@ -309,7 +309,9 @@ export function ApplicationDetailView() {
                   <div className="space-y-2 rounded-lg border border-red-500/35 bg-red-500/10 p-3">
                     <p className="text-xs text-red-200">
                       Konfirmasi tolak pelamar pada tahap{" "}
-                      <strong>{getApplicationStatusLabel(detail.status)}</strong>
+                      <strong>
+                        {getApplicationStatusLabel(detail.status)}
+                      </strong>
                       ? Tindakan ini bersifat final.
                     </p>
                     <div className="grid grid-cols-2 gap-2">

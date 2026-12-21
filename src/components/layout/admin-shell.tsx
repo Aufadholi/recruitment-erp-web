@@ -54,22 +54,22 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
-  title: "Recruitment",
-  items: [
-    {
-      label: "Job Postings",
-      href: "/recruitment/job-postings",
-      icon: Briefcase01Icon,
-      permission: "job_postings:read",
-    },
-    {
-      label: "Applications",
-      href: "/recruitment/applications",
-      icon: UserGroupIcon,
-      permission: "applications:read",
-    },
-  ],
-},
+    title: "Recruitment",
+    items: [
+      {
+        label: "Job Postings",
+        href: "/recruitment/job-postings",
+        icon: Briefcase01Icon,
+        permission: "job_postings:read",
+      },
+      {
+        label: "Applications",
+        href: "/recruitment/applications",
+        icon: UserGroupIcon,
+        permission: "applications:read",
+      },
+    ],
+  },
   {
     title: "Master Data",
     items: [

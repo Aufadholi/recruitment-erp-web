@@ -1,5 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import type { AdminTargetedStatus, ApplicationStatus } from "../api/application.api";
+import type {
+  AdminTargetedStatus,
+  ApplicationStatus,
+} from "../api/application.api";
 
 export const PIPELINE_STAGES = [
   { key: "APPLIED", label: "Applied" },
@@ -54,7 +57,9 @@ export function getApplicationStatusLabel(status: string): string {
 }
 
 export function isTerminalApplicationStatus(status: string): boolean {
-  return status === "ACCEPTED" || status === "REJECTED" || status === "WITHDRAW";
+  return (
+    status === "ACCEPTED" || status === "REJECTED" || status === "WITHDRAW"
+  );
 }
 
 export function ApplicationStatusBadge({

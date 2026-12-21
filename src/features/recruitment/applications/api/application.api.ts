@@ -1,22 +1,17 @@
-import {api, type ApiSchema} from "@/lib/api/axios";
-import type {paths} from "@/lib/api/schema";
+import { api, type ApiSchema } from "@/lib/api/axios";
+import type { paths } from "@/lib/api/schema";
 
 export type ApplicationStatus =
-    | "APPLIED"
-    | "PSIKOTEST"
-    | "DISC"
-    | "KRAEPELIN"
-    | "ACCEPTED"
-    | "REJECTED"
-    | "WITHDRAW";
+  | "APPLIED"
+  | "PSIKOTEST"
+  | "DISC"
+  | "KRAEPELIN"
+  | "ACCEPTED"
+  | "REJECTED"
+  | "WITHDRAW";
 
-export type AdminTargetedStatus = 
-    | "PSIKOTEST"
-    | "DISC"
-    | "KRAEPELIN"
-    | "ACCEPTED"
-    | "REJECTED";
-
+export type AdminTargetedStatus =
+  "PSIKOTEST" | "DISC" | "KRAEPELIN" | "ACCEPTED" | "REJECTED";
 
 export type AdminApplicationItem = ApiSchema["AdminApplicationItem"];
 export type AdminApplicationDetail =
