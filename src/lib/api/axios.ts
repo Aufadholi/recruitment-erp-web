@@ -1,16 +1,16 @@
-import axios, { AxiosError , type InternalAxiosRequestConfig} from "axios";
+import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import type { components } from "./schema";
 
 export type ApiSchema = components["schemas"];
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
-}
+};
 
 let refreshPromise: Promise<void> | null = null;
 
-function refreshAccessToken(): Promise<void>{
-  if(!refreshPromise){
+function refreshAccessToken(): Promise<void> {
+  if (!refreshPromise) {
     refreshPromise = bffApi
       .post("/auth/refresh")
       .then(() => undefined)

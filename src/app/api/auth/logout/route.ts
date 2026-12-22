@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { AUTH_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@/lib/auth/cookie";
 import { cookies } from "next/headers";
 
-const BACKEND_URL =  process.env.NEXT_PUBLIC_API_URL;
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function POST() {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_COOKIE_NAME)?.value;
 
-  if(refreshToken){
+  if (refreshToken) {
     await fetch(`${BACKEND_URL}/api/v1/auth/logout`, {
       method: "POST",
       headers: {

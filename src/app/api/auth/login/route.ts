@@ -50,11 +50,8 @@ export async function POST(request: NextRequest) {
     buildAuthCookieOptions(loginData.expires_at)
   );
 
-  const refreshCookie = extractUpstreamCookie(
-    upstream,
-    REFRESH_COOKIE_NAME
-  );
-  if (refreshCookie){
+  const refreshCookie = extractUpstreamCookie(upstream, REFRESH_COOKIE_NAME);
+  if (refreshCookie) {
     response.cookies.set(
       REFRESH_COOKIE_NAME,
       refreshCookie.value,

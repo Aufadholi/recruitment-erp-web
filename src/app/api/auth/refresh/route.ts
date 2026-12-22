@@ -13,7 +13,6 @@ type LoginOutput = components["schemas"]["LoginOutputBody"];
 
 const BACKEND_URL = process.env.BACKEND_URL ?? process.env.NEXT_PUBLIC_API_URL;
 
-
 export async function POST() {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_COOKIE_NAME)?.value;
@@ -45,9 +44,7 @@ export async function POST() {
   }
 
   const data = (await upstream.json().catch(() => null)) as
-    | LoginOutput
-    | Record<string, unknown>
-    | null;
+    LoginOutput | Record<string, unknown> | null;
 
   if (!upstream.ok || !data || !("access_token" in data)) {
     const res = NextResponse.json(
