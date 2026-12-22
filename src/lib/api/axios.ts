@@ -1,7 +1,25 @@
-import axios, { AxiosError } from "axios";
+import axios, { AxiosError , type InternalAxiosRequestConfig} from "axios";
 import type { components } from "./schema";
 
 export type ApiSchema = components["schemas"];
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+}
+
+let refreshPromise: Promise<void> | null = null;
+
+function refreshAccessToken(): Promise<void>{
+  if(!refreshPromise){
+    refreshPromise = bffApi
+      .post("/auth/refresh")
+      .then(() => undefined)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
 
 export const api = axios.create({
   baseURL: "/api/proxy/api/v1",
@@ -21,12 +39,30 @@ export const bffApi = axios.create({
 
 api.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<ApiSchema["ErrorModel"]>) => {
-    if (error.response?.status === 401 && typeof window != "undefined") {
-      if (!window.location.pathname.startsWith("/login")) {
-        window.location.replace("/login");
+  async (error: AxiosError<ApiSchema["ErrorModel"]>) => {
+    const originalRequest = error.config as RetryableRequestConfig | undefined;
+
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry
+    ) {
+      originalRequest._retry = true;
+
+      try {
+        await refreshAccessToken();
+        return api(originalRequest);
+      } catch (refreshError) {
+        if (
+          typeof window !== "undefined" &&
+          !window.location.pathname.startsWith("/login")
+        ) {
+          window.location.replace("/login");
+        }
+        return Promise.reject(refreshError);
       }
     }
+
     return Promise.reject(error);
   }
 );

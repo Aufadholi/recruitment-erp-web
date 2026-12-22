@@ -1,4 +1,4 @@
-import { bffApi, type ApiSchema } from "@/lib/api/axios";
+import { api, bffApi, type ApiSchema } from "@/lib/api/axios";
 
 export type UserProfile = ApiSchema["UserProfile"];
 export type LoginPayload = ApiSchema["LoginInputBody"];
@@ -18,7 +18,7 @@ export const authApi = {
   },
 
   getMe: async (): Promise<UserProfile> => {
-    const { data } = await bffApi.get<UserProfile>("/proxy/api/v1/admin/me");
+    const { data } = await api.get<UserProfile>("admin/me");
     return data;
   },
 };
