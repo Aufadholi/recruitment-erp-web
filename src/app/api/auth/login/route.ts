@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AUTH_COOKIE_NAME, buildAuthCookieOptions } from "@/lib/auth/cookie";
+import {
+  AUTH_COOKIE_NAME,
+  REFRESH_COOKIE_NAME,
+  buildAuthCookieOptions,
+  buildRefreshCookieOptions,
+  extractUpstreamCookie,
+} from "@/lib/auth/cookie";
 import type { components } from "@/lib/api/schema";
 
 type LoginOutput = components["schemas"]["LoginOutputBody"];
@@ -43,6 +49,15 @@ export async function POST(request: NextRequest) {
     loginData.access_token,
     buildAuthCookieOptions(loginData.expires_at)
   );
+
+  const refreshCookie = extractUpstreamCookie(upstream, REFRESH_COOKIE_NAME);
+  if (refreshCookie) {
+    response.cookies.set(
+      REFRESH_COOKIE_NAME,
+      refreshCookie.value,
+      buildRefreshCookieOptions(refreshCookie.maxAge, refreshCookie.expires)
+    );
+  }
 
   return response;
 }

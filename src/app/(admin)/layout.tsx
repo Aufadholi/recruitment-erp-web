@@ -1,14 +1,15 @@
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { AUTH_COOKIE_NAME } from "@/lib/auth/cookie";
+import { AUTH_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@/lib/auth/cookie";
 import { AdminShell } from "@/components/layout/admin-shell";
 
 async function AuthenticatedAdminGate({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+  const refreshToken = cookieStore.get(REFRESH_COOKIE_NAME)?.value;
 
-  if (!token) {
+  if (!token && !refreshToken) {
     redirect("/login");
   }
 
