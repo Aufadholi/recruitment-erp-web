@@ -13,7 +13,6 @@ import { getBackendUrl } from "@/lib/api/backend-url";
 
 type LoginOutput = components["schemas"]["LoginOutputBody"];
 
-
 export async function POST(request: Request) {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_COOKIE_NAME)?.value;
