@@ -1,8 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIE_NAME } from "@/lib/auth/cookie";
-
-const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
+import { getBackendUrl } from "@/lib/api/backend-url";
 
 interface ProxyContext {
   params: Promise<{ path: string[] }>;
@@ -10,7 +9,7 @@ interface ProxyContext {
 
 async function forwardRequest(request: NextRequest, context: ProxyContext) {
   const { path } = await context.params;
-  const targetUrl = new URL(`${BACKEND_URL}/${path.join("/")}`);
+  const targetUrl = new URL(`${getBackendUrl()}/${path.join("/")}`);
   targetUrl.search = request.nextUrl.search;
 
   const cookieStore = await cookies();

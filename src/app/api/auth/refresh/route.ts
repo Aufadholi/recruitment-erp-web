@@ -7,13 +7,13 @@ import {
   buildAuthCookieOptions,
   buildRefreshCookieOptions,
   extractUpstreamCookie,
+  isSecureRequest,
 } from "@/lib/auth/cookie";
+import { getBackendUrl } from "@/lib/api/backend-url";
 
 type LoginOutput = components["schemas"]["LoginOutputBody"];
 
-const BACKEND_URL = process.env.BACKEND_URL ?? process.env.NEXT_PUBLIC_API_URL;
-
-export async function POST() {
+export async function POST(request: Request) {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_COOKIE_NAME)?.value;
 
@@ -28,7 +28,7 @@ export async function POST() {
 
   let upstream: Response;
   try {
-    upstream = await fetch(`${BACKEND_URL}/api/v1/auth/refresh`, {
+    upstream = await fetch(`${getBackendUrl()}/api/v1/auth/refresh`, {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -58,11 +58,12 @@ export async function POST() {
 
   const loginData = data as LoginOutput;
   const response = NextResponse.json({ user: loginData.user }, { status: 200 });
+  const secure = isSecureRequest(request);
 
   response.cookies.set(
     AUTH_COOKIE_NAME,
     loginData.access_token,
-    buildAuthCookieOptions(loginData.expires_at)
+    buildAuthCookieOptions(loginData.expires_at, secure)
   );
 
   const rotatedRefresh = extractUpstreamCookie(upstream, REFRESH_COOKIE_NAME);
@@ -70,7 +71,11 @@ export async function POST() {
     response.cookies.set(
       REFRESH_COOKIE_NAME,
       rotatedRefresh.value,
-      buildRefreshCookieOptions(rotatedRefresh.maxAge, rotatedRefresh.expires)
+      buildRefreshCookieOptions(
+        rotatedRefresh.maxAge,
+        rotatedRefresh.expires,
+        secure
+      )
     );
   }
 
