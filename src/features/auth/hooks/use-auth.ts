@@ -42,6 +42,7 @@ export function useLoginMutation() {
       queryClient.setQueryData(AUTH_QUERY_KEY, data.user);
       toast.success(`Selamat datang, ${data.user.full_name}`);
       router.replace("/dashboard");
+      router.refresh();
     },
   });
 }
@@ -56,6 +57,7 @@ export function useLogoutMutation() {
       queryClient.clear();
       toast.success("Berhasil keluar");
       router.replace("/");
+      router.refresh();
     },
   });
 }

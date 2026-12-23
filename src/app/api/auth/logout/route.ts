@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AUTH_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@/lib/auth/cookie";
 import { cookies } from "next/headers";
+import { getBackendUrl } from "@/lib/api/backend-url";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -9,7 +10,7 @@ export async function POST() {
   const refreshToken = cookieStore.get(REFRESH_COOKIE_NAME)?.value;
 
   if (refreshToken) {
-    await fetch(`${BACKEND_URL}/api/v1/auth/logout`, {
+    await fetch(`${getBackendUrl()}/api/v1/auth/logout`, {
       method: "POST",
       headers: {
         Cookie: `${REFRESH_COOKIE_NAME}=${refreshToken}`,

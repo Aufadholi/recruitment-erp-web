@@ -3,15 +3,33 @@ import type { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
 export const AUTH_COOKIE_NAME = "erp_access_token";
 export const REFRESH_COOKIE_NAME = "erp_refresh_token";
 
+export function isSecureRequest(request?: Request): boolean{
+  if (process.env.COOKIE_SECURE === "true")
+    return true;
+  if (process.env.COOKIE_SECURE === "false")
+    return false;
+  if(!request) return false;
+
+  const forwardedProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  if (forwardedProto) return forwardedProto === "https";
+
+  return new URL(request.url).protocol === "https:";
+}
+
 export function buildAuthCookieOptions(
-  expiredAt?: string
+  expiredAt?: string,
+  secure = false
 ): Partial<ResponseCookie> {
   const expires = expiredAt ? new Date(expiredAt) : undefined;
   const isValidDate = expires && !isNaN(expires.getTime());
 
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure,
     sameSite: "lax",
     path: "/",
     ...(isValidDate ? { expires } : { maxAge: 60 * 60 }),
@@ -20,11 +38,12 @@ export function buildAuthCookieOptions(
 
 export function buildRefreshCookieOptions(
   maxAge?: number,
-  expires?: Date
+  expires?: Date,
+  secure = false
 ): Partial<ResponseCookie> {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure,
     sameSite: "lax",
     path: "/",
     ...(maxAge !== undefined

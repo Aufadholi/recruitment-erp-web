@@ -5,13 +5,14 @@ import {
   buildAuthCookieOptions,
   buildRefreshCookieOptions,
   extractUpstreamCookie,
+  isSecureRequest,
 } from "@/lib/auth/cookie";
 import type { components } from "@/lib/api/schema";
+import { getBackendUrl } from "@/lib/api/backend-url";
 
 type LoginOutput = components["schemas"]["LoginOutputBody"];
 
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ detail: "Invalid JSON body" }, { status: 400 });
   }
 
-  const upstream = await fetch(`${BACKEND_URL}/api/v1/auth/login`, {
+  const upstream = await fetch(`${getBackendUrl()}/api/v1/auth/login`, {
     method: "POST",
     headers: {
       "Content-type": "application/json",
@@ -43,11 +44,12 @@ export async function POST(request: NextRequest) {
 
   const loginData = data as LoginOutput;
   const response = NextResponse.json({ user: loginData.user }, { status: 200 });
+  const secure = isSecureRequest(request);
 
   response.cookies.set(
     AUTH_COOKIE_NAME,
     loginData.access_token,
-    buildAuthCookieOptions(loginData.expires_at)
+    buildAuthCookieOptions(loginData.expires_at, secure)
   );
 
   const refreshCookie = extractUpstreamCookie(upstream, REFRESH_COOKIE_NAME);
@@ -55,7 +57,7 @@ export async function POST(request: NextRequest) {
     response.cookies.set(
       REFRESH_COOKIE_NAME,
       refreshCookie.value,
-      buildRefreshCookieOptions(refreshCookie.maxAge, refreshCookie.expires)
+      buildRefreshCookieOptions(refreshCookie.maxAge, refreshCookie.expires, secure)
     );
   }
 
