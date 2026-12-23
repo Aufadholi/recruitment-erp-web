@@ -13,8 +13,6 @@ import { getBackendUrl } from "@/lib/api/backend-url";
 
 type LoginOutput = components["schemas"]["LoginOutputBody"];
 
-const BACKEND_URL = getBackendUrl();
-const secure = isSecureRequest();
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();
@@ -31,7 +29,7 @@ export async function POST(request: Request) {
 
   let upstream: Response;
   try {
-    upstream = await fetch(`${BACKEND_URL}/api/v1/auth/refresh`, {
+    upstream = await fetch(`${getBackendUrl()}/api/v1/auth/refresh`, {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -61,6 +59,7 @@ export async function POST(request: Request) {
 
   const loginData = data as LoginOutput;
   const response = NextResponse.json({ user: loginData.user }, { status: 200 });
+  const secure = isSecureRequest(request);
 
   response.cookies.set(
     AUTH_COOKIE_NAME,

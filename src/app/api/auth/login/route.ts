@@ -12,8 +12,6 @@ import { getBackendUrl } from "@/lib/api/backend-url";
 
 type LoginOutput = components["schemas"]["LoginOutputBody"];
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
 export async function POST(request: NextRequest) {
   let body: unknown;
   try {

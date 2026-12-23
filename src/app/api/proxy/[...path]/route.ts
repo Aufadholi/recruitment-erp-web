@@ -3,8 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIE_NAME } from "@/lib/auth/cookie";
 import { getBackendUrl } from "@/lib/api/backend-url";
 
-const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
-
 interface ProxyContext {
   params: Promise<{ path: string[] }>;
 }

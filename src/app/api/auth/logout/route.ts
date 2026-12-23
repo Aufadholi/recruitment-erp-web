@@ -3,8 +3,6 @@ import { AUTH_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@/lib/auth/cookie";
 import { cookies } from "next/headers";
 import { getBackendUrl } from "@/lib/api/backend-url";
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL;
-
 export async function POST() {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_COOKIE_NAME)?.value;
