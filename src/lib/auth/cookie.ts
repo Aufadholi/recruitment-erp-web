@@ -3,12 +3,10 @@ import type { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
 export const AUTH_COOKIE_NAME = "erp_access_token";
 export const REFRESH_COOKIE_NAME = "erp_refresh_token";
 
-export function isSecureRequest(request?: Request): boolean{
-  if (process.env.COOKIE_SECURE === "true")
-    return true;
-  if (process.env.COOKIE_SECURE === "false")
-    return false;
-  if(!request) return false;
+export function isSecureRequest(request?: Request): boolean {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  if (!request) return false;
 
   const forwardedProto = request.headers
     .get("x-forwarded-proto")

@@ -73,7 +73,11 @@ export async function POST(request: Request) {
     response.cookies.set(
       REFRESH_COOKIE_NAME,
       rotatedRefresh.value,
-      buildRefreshCookieOptions(rotatedRefresh.maxAge, rotatedRefresh.expires, secure)
+      buildRefreshCookieOptions(
+        rotatedRefresh.maxAge,
+        rotatedRefresh.expires,
+        secure
+      )
     );
   }
 
